@@ -264,7 +264,11 @@
                 font-size: 2em;
             }
         }
-    </style>
+    #gameArea{width:800px;height:600px}
+#pad{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#pad button{background:#50105e;color:white;font:700 18px system-ui;border:none;padding:12px 20px;border-radius:12px;touch-action:none;user-select:none}
+#pomegranate{left:370px}
+</style>
 </head>
 <body>
     <div class="game-container">
@@ -274,7 +278,7 @@
         </div>
 
         <div class="instructions">
-            🎯 Use arrow keys to move! Press SPACE or LEFT-CLICK to shoot seeds at sugar monsters! 🎯
+            🎯 Hold ◀ or ▶ and tap Fire. Keyboard: arrows and Space. 🎯
         </div>
 
         <div class="game-stats">
@@ -298,6 +302,7 @@
             <!-- Seeds will be spawned here -->
         </div>
 
+        <div id="pad"><button aria-label="Move left" data-dir="left">◀</button><button id="fire">Fire</button><button aria-label="Move right" data-dir="right">▶</button></div>
         <div class="controls">
             <button class="btn" id="startBtn">▶️ Start Game</button>
             <button class="btn" id="pauseBtn" disabled>⏸️ Pause</button>
@@ -392,7 +397,8 @@
             }
 
             startGame() {
-                if (this.gameActive && !this.isPaused) return;
+                if (this.gameActive) return;
+                if (!this.cottonCandyClouds.length) this.restartGame();
                 
                 this.gameActive = true;
                 this.isPaused = false;
@@ -411,6 +417,7 @@
             togglePause() {
                 if (!this.gameActive) return;
                 
+                this.keys = {left:false,right:false,space:false};
                 this.isPaused = !this.isPaused;
                 const pauseBtn = document.getElementById('pauseBtn');
                 
@@ -424,6 +431,9 @@
             }
 
             restartGame() {
+                document.querySelectorAll('#gameArea .game-over').forEach(el => el.remove());
+                document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+                document.getElementById('pomegranate').style.left = '370px';
                 this.stopGame();
                 this.score = 0;
                 this.lives = 3;
@@ -782,6 +792,21 @@
         
         window.addEventListener('DOMContentLoaded', () => {
             game = new SugarMonsterDefense();
+            const field = document.getElementById('gameArea');
+            const pad = document.getElementById('pad');
+            function fitBoard() { field.style.zoom = Math.min(1,pad.clientWidth / field.offsetWidth); }
+            new ResizeObserver(fitBoard).observe(pad);
+            fitBoard();
+            for (const btn of pad.querySelectorAll('[data-dir]')) {
+                const key = btn.dataset.dir;
+                btn.onpointerdown = e => {
+                    btn.setPointerCapture(e.pointerId);
+                    game.keys[key] = game.gameActive && !game.isPaused;
+                };
+                btn.onlostpointercapture = btn.onpointerup = btn.onpointercancel = () => game.keys[key] = false;
+            }
+            document.getElementById('fire').onclick = () => game.shoot();
+            window.addEventListener('blur', () => { game.keys = {left:false,right:false,space:false}; });
         });
     </script>
 </body>
