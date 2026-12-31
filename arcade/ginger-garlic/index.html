@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ginger and Garlic: Germ Slayers</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="A 3D touch-screen ninja action game for kids. Swap between Ginger, who slices up close with a fire blade, and Garlic, who throws ice daggers, while the other one fights beside you. Break cages to free baby snacks in a glowing mutant fruit lab and a mystery meat factory, with a boss in each. Works on tablet, phone and keyboard. Also known as the Ginger and Garlic ninja game, brawler, beat em up.">
+<meta name="description" content="Free 3D browser game. Swap between Ginger and Garlic, slice up germs and free the baby snacks.">
+<meta property="og:title" content="Ginger and Garlic: Germ Slayers"><meta property="og:description" content="Free 3D ninja game from Jungle Star Kids. Play on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/ginger-garlic/poster.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Bungee;src:url(f/bungee.woff2) format('woff2')}@font-face{font-family:Nunito;src:url(f/nunito.woff2) format('woff2');font-weight:600 900}
+:root{color-scheme:dark;--g:#ffb52e;--d:#143312;--y:#ffd23f;--p:#6fc0ff;--n:#120c2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#120c2e;color:#fff;font:700 17px/1.35 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,b.t,button,.big{font-family:Bungee,Impact,sans-serif;font-weight:400}
+button{border:0;color:inherit;cursor:pointer;touch-action:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;color:#fff}
+#stats{position:absolute;left:14px;top:12px;width:min(300px,42vw)}
+#hp{height:22px;border-radius:11px;background:#0008;border:3px solid #fff;overflow:hidden}#hp i{display:block;height:100%;width:100%;background:var(--g);transition:width .2s}
+#stats p{margin:5px 0 0;font-family:Bungee,Impact,sans-serif;font-size:18px;text-shadow:0 2px 0 #0009}
+#wv{background:#120c2eb8;padding:5px 18px;border-radius:14px;position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;font-family:Bungee,Impact,sans-serif;font-size:18px;text-shadow:0 2px 0 #0009;white-space:nowrap}
+#wv small{display:block;font:900 15px Nunito,sans-serif;color:var(--y)}
+#boss{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(460px,62vw);text-align:center;font-family:Bungee,Impact,sans-serif;font-size:15px;text-shadow:0 2px 0 #0009}#boss div{height:16px;border:3px solid #fff;border-radius:9px;background:#0008;overflow:hidden}#boss i{display:block;height:100%;background:var(--p)}
+#bp{right:12px;top:10px;width:50px;height:50px;background:#0007}#bm{right:70px;top:10px;width:50px;height:50px;background:#0007}
+#bf{right:26px;bottom:26px;width:124px;height:124px;background:radial-gradient(circle at 40% 32%,#c9ff7a,#4fae22 62%,#2f7d14);border:5px solid #eaffd0!important;box-shadow:0 6px 0 #1c4a0c}
+#bg{right:164px;bottom:22px;width:86px;height:86px;border:4px solid #fff!important;box-shadow:0 5px 0 #0008}.ginger{background:radial-gradient(circle at 40% 32%,#ffd98a,#ff8a1f 62%,#b8420a)!important}.garlic{background:radial-gradient(circle at 40% 32%,#e8f6ff,#4fa6f0 62%,#2450a8)!important}#bg svg,#bf svg{display:none}#bg.ginger .i1,#bg.garlic .i2,#bf.ginger .i3,#bf.garlic .i4{display:block}
+#bb{right:136px;bottom:124px;width:96px;height:96px;background:conic-gradient(var(--y) calc(var(--s,0)*1%),#0009 0);box-shadow:0 5px 0 #0006}#bb span{width:74px;height:74px;border-radius:50%;background:#7a3b00;display:grid;place-items:center}
+#bb.on{animation:pu .6s infinite alternate}#bb.on span{background:#ff9d00}@keyframes pu{to{transform:scale(1.12)}}
+#bj{right:22px;bottom:164px;width:92px;height:92px;background:radial-gradient(circle at 40% 32%,#a8ecff,#2b9fe0 62%,#1668a8);border:4px solid #e2f7ff!important;box-shadow:0 5px 0 #0d3f6b}
+#hud button.dn{transform:scale(.92)}#hud button.off{opacity:.4}
+
+#st{position:absolute;width:130px;height:130px;border-radius:50%;border:4px solid #fff7;background:#fff2;left:34px;bottom:34px}#st i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fffd}
+#msg{position:absolute;left:0;right:0;top:25%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:clamp(28px,6vw,60px);line-height:1.02;color:var(--y);text-shadow:0 4px 0 #3b0d4d,0 0 26px #3b0d4d;opacity:0;transition:opacity .25s}#msg small{display:block;font:900 clamp(17px,2.4vw,24px)/1.3 Nunito,sans-serif;color:#fff;margin-top:8px}
+.pop{position:absolute;font-family:Bungee,Impact,sans-serif;font-size:24px;color:var(--y);text-shadow:0 2px 0 #3b0d4d;opacity:0;left:0;top:0}
+#arr{position:absolute;left:0;top:0;width:0;height:0;border:20px solid transparent;border-top:28px solid var(--y);margin-left:-20px}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #ff2d7a;opacity:0}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:20px clamp(18px,5vw,60px);overflow:auto;touch-action:pan-y}
+#title{justify-content:space-between;background:linear-gradient(90deg,#120c2eee 0,#120c2eaa 42%,#120c2e00 62%)}
+h1{margin:0;font-size:clamp(30px,6.2vmin + 1vw,66px);line-height:.98;max-width:11em;color:var(--g);text-shadow:0 4px 0 #5a1f00}
+#title p{max-width:25em;margin:12px 0 16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.b{padding:15px 24px;border-radius:16px;font-size:20px;background:var(--y);color:#2a1400!important;box-shadow:0 6px 0 #a86a00;text-align:left;text-decoration:none}.b small{display:block;font:900 14px Nunito,sans-serif}.b.g{background:#ff8a2a;box-shadow:0 6px 0 #9a3f00;color:#2a0f00!important}.b.k{background:#fff;box-shadow:0 6px 0 #a99cc4}.b:active{transform:translateY(4px)}
+#map{display:flex;gap:10px;margin:18px 0 0;flex-wrap:wrap}#map button{padding:9px 15px;border-radius:12px;background:#000a;font:800 15px Nunito,sans-serif;color:#e6dcf5;text-align:left;touch-action:auto;min-height:48px}#map button:disabled{opacity:.62}#map .on{background:var(--p);color:#2b0018}#map b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:15px;color:#fff}#map .on b{color:#2b0018}
+.mid{align-items:center;justify-content:center;text-align:center;background:#120c2ed9}.mid h2{margin:0 0 6px;font-size:clamp(28px,6vw,54px);line-height:1;color:var(--g);text-shadow:0 4px 0 #5a1f00}.mid p{margin:4px 0 16px;max-width:30em}.mid .row{justify-content:center}
+#end{justify-content:flex-start;padding-top:9vh;background:linear-gradient(#120c2ef0 30%,#120c2e33 75%)}#gate input{font:900 26px Nunito,sans-serif;width:120px;padding:10px;border-radius:12px;border:0;text-align:center;background:#fff;color:#222;touch-action:auto}
+#load{background:#120c2e}#load div{width:min(320px,70vw);height:18px;border:3px solid #fff;border-radius:10px;overflow:hidden}#load i{display:block;height:100%;width:3%;background:var(--g)}
+@media(max-height:480px),(max-width:620px){#bf{width:98px;height:98px;right:18px;bottom:18px}#bg{width:70px;height:70px;right:126px;bottom:14px}#bb{width:78px;height:78px;right:108px;bottom:96px}#bj{width:78px;height:78px;right:16px;bottom:128px}#bb span{width:62px;height:62px}#map button{padding:5px 10px}h1{font-size:clamp(26px,8.5vmin,44px)}#title p{margin:8px 0 12px}#st{width:104px;height:104px;left:20px;bottom:20px}}
+@media(max-width:620px){#title{background:linear-gradient(#120c2eee 38%,#120c2e22 62%)}#wv{top:74px}#boss{top:122px}}
+@media(prefers-reduced-motion:reduce){#bb.on{animation:none}}
+</style></head><body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hud" hidden>
+<div id="hurt"></div>
+<div id="stats"><div id="hp"><i></i></div><p id="sc">0</p><p>Freed: <span id="fr">0</span></p></div>
+<div id="wv"><span></span><small></small></div>
+<div id="boss" hidden><span id="bn"></span><div><i></i></div></div>
+<div id="arr" hidden></div><div id="msg"></div><div id="st"><i></i></div>
+<button id="bm" aria-label="Sound"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9z"/><path id="wav" d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<button id="bp" aria-label="Pause"><svg width="24" height="24" fill="#fff"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+<button id="bb" aria-label="Power of fruits and veggies"><span><svg width="50" height="50" viewBox="0 0 50 50" fill="#ffe27a"><circle cx="25" cy="25" r="11"/><path d="M25 1l4 10h-8zM25 49l4-10h-8zM1 25l10-4v8zM49 25l-10-4v8zM8 8l10 4-6 6zM42 42l-10-4 6-6zM42 8l-4 10-6-6zM8 42l4-10 6 6z"/></svg></span></button>
+<button id="bj" aria-label="Jump"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 27l14-14 14 14M11 42l14-14 14 14"/></svg></button>
+<button id="bg" class="garlic" aria-label="Swap ninja"><svg class="i1" width="52" height="52" viewBox="0 0 52 52"><g fill="#7a3f0a"><circle cx="23" cy="29" r="15"/><circle cx="31" cy="12" r="7"/><circle cx="40" cy="20" r="7"/><circle cx="19" cy="15" r="9"/></g><path d="M7 25h33v6H7z" fill="#1a1220"/><path d="M13 34l8 3M33 34l-8 3" stroke="#ffe27a" stroke-width="3.4" stroke-linecap="round"/></svg><svg class="i2" width="52" height="52" viewBox="0 0 52 52"><path d="M26 2c3 9 4 11 11 17 9 8 9 27-11 29C6 46 6 27 15 19 22 13 23 11 26 2z" fill="#fff6e4"/><path d="M8 25h36v6H8z" fill="#1a1220"/><path d="M15 34l8 3M37 34l-8 3" stroke="#1f6fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+<button id="bf" class="ginger" aria-label="Attack"><svg class="i3" width="74" height="74" viewBox="0 0 74 74"><path d="M12 62L52 14l9-3-2 10-40 46z" fill="#fff3c9"/><path d="M8 50l16 16M9 65l8-8" stroke="#5a1f00" stroke-width="7" stroke-linecap="round"/></svg><svg class="i4" width="74" height="74" viewBox="0 0 74 74"><path d="M62 10L44 42 32 30z" fill="#fff"/><path d="M36 38L16 58" stroke="#12306a" stroke-width="8" stroke-linecap="round"/><circle cx="13" cy="61" r="6" fill="none" stroke="#12306a" stroke-width="4"/></svg></button>
+</div>
+<section id="title" class="scr" hidden>
+<div><h1>Ginger and Garlic: Germ Slayers</h1>
+<p>The mutant fruit got loose and the baby snacks are locked up. Two ninjas. One mission. Swap any time!</p>
+<div class="row"><button class="b g" id="p1">Little kid<small>They fight by themselves</small></button><button class="b" id="p2">Big kid<small>You do the slicing</small></button></div></div>
+<div id="map"></div>
+</section>
+<section id="end" class="scr mid" hidden><h2></h2><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Pick a place</button><button class="b k" id="gu">For grown-ups</button></div></section>
+<section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big button to attack. Tap the ninja button to swap: Ginger slices up close, Garlic throws from far away. Tap the blue button or double tap the floor to jump, and tap again in the air for a double jump. Land on a monster to stomp it. Keyboard: arrows to run, Space to attack, Shift to jump, G to swap, F for the big move.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
+<section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
+<div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>
+<section id="load" class="scr mid"><h2>Loading</h2><p id="lt">Waking up the ninjas</p><div><i></i></div></section>
+<script>/* the viewer's rules can block fetch(blob:), so textures load as plain images */ window.createImageBitmap=undefined</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
