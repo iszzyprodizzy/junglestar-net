@@ -1,11 +1,12 @@
-// The neighborhoods: North Philly, West Philly, South Philly and Center City.
+// The places: North Philly, West Philly, South Philly, Center City and the Broccoli Gardens.
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {SPONSORS} from './sponsors.js';
 import {NORTH, SEEDS, northMore} from './north.js';
 import {WEST, SOUTH, CENTER, WEST_SEEDS, SOUTH_SEEDS, CENTER_SEEDS, westMore, southMore, centerMore} from './more.js';
+import {GARDEN, GARDEN_SEEDS, BABIES, gardenMore} from './garden.js';
 
-const PARTS = {north: NORTH, west: WEST, south: SOUTH, center: CENTER}, SEED = {north: SEEDS, west: WEST_SEEDS, south: SOUTH_SEEDS, center: CENTER_SEEDS}, MORE = {north: northMore, west: westMore, south: southMore, center: centerMore};
+const PARTS = {north: NORTH, west: WEST, south: SOUTH, center: CENTER, garden: GARDEN}, SEED = {north: SEEDS, west: WEST_SEEDS, south: SOUTH_SEEDS, center: CENTER_SEEDS, garden: GARDEN_SEEDS}, MORE = {north: northMore, west: westMore, south: southMore, center: centerMore, garden: gardenMore};
 let seed = 7, shine;
 const R = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (a - b) * (seed / 2147483647); };
 
@@ -41,6 +42,7 @@ const SKY = {
   north: {sky: [[0, '#1d0f46'], [.3, '#43207a'], [.41, '#a0408f'], [.47, '#ff7f5c'], [.5, '#ffc46b'], [.53, '#a0508a'], [1, '#2a1540']], fog: '#8a4a92', hemi: ['#ffd9f0', '#6a4a86', 2.1], sun: ['#ffd08a', 2.6], road: '#4a3f5c', walk: '#a7948f'},
   west: {sky: [[0, '#2a7fd0'], [.3, '#5bb4ea'], [.45, '#bfe6f2'], [.5, '#fff0c4'], [.54, '#b7d88f'], [1, '#6a8f4a']], fog: '#cfe4dd', hemi: ['#fff6e0', '#8a8f5a', 2.5], sun: ['#fff0c0', 3], road: '#6b6a76', walk: '#cbbfae'},
   south: {sky: [[0, '#0f3a5c'], [.3, '#1f6f86'], [.43, '#f0846a'], [.49, '#ffb865'], [.53, '#c86a5a'], [1, '#4a2a3a']], fog: '#c97a68', hemi: ['#ffe6cc', '#7a4a4a', 2.2], sun: ['#ffc07a', 2.7], road: '#5a4a50', walk: '#b99a86'},
+  garden: {sky: [[0, '#2f9fe6'], [.3, '#6cc4f0'], [.44, '#d8f2f4'], [.5, '#fff3cf'], [.54, '#a9d878'], [1, '#5f9e3f']], fog: '#d9efdf', hemi: ['#fffbe8', '#8fae5a', 2.5], sun: ['#fff2c4', 3.1], road: '#b98a54', walk: '#79b84a'},
   center: {sky: [[0, '#060a26'], [.3, '#101c52'], [.43, '#23408a'], [.5, '#4f7fc4'], [.54, '#2a3f7a'], [1, '#0a1230']], fog: '#223a78', hemi: ['#bcd2ff', '#3a3f7a', 2.3], sun: ['#cfe0ff', 1.9], road: '#343a58', walk: '#8088a8'},
 };
 export function buildWorld(stage, key = 'north') {
@@ -64,6 +66,11 @@ export function buildWorld(stage, key = 'north') {
   // street
   const ground = new T.Mesh(new T.PlaneGeometry(76, 38), new T.MeshLambertMaterial({map: canvas(2048, 1024, (g, w, h) => {
     const u = w / 76, Z = z => (z + 19) * u, X = x => (x + 38) * u;
+    if (key === 'garden') { // grass with a dirt path and tractor tracks
+      g.fillStyle = K.walk; g.fillRect(0, 0, w, h); for (let i = 0; i < 12000; i++) { g.fillStyle = ['#ffffff1c', '#0000001c', '#cfe86a44'][i % 3]; g.fillRect(R(w), R(h), 3, 6); }
+      g.fillStyle = K.road; g.beginPath(); g.moveTo(0, Z(-4.8)); for (let x = 0; x <= w; x += 32) g.lineTo(x, Z(-4.8) + Math.sin(x / w * Math.PI * 12) * 9); for (let x = w; x >= 0; x -= 32) g.lineTo(x, Z(5.6) + Math.sin(x / w * Math.PI * 10) * 9); g.fill();
+      for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? '#ffffff16' : '#00000018'; g.fillRect(R(w), Z(R(5.4, -4.6)), 4, 3); } for (const z of [-1.4, 1.5]) for (let x = 0; x < w; x += 14) { g.fillStyle = '#7f5a3455'; g.fillRect(x, Z(z) - 9, 7, 18); }
+      for (let i = 0; i < 130; i++) { const x = R(w), y = R() < .5 ? Z(R(-5.6, -18)) : Z(R(18, 6.8)); g.fillStyle = ['#fff', '#ffd23f', '#ff9fd0'][i % 3]; for (let k = 0; k < 4; k++) g.fillRect(x + [0, 6, -6, 0][k], y + [6, 0, 0, -6][k], 6, 6); } return; }
     g.fillStyle = K.road; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9000; i++) { g.fillStyle = R() < .5 ? '#ffffff12' : '#00000022'; g.fillRect(R(w), R(h), 3, 3); }
     for (const [a, b] of [[-19, -5.4], [6.4, 19]]) { g.fillStyle = K.walk; g.fillRect(0, Z(a), w, Z(b) - Z(a)); g.strokeStyle = '#6d5b66'; g.lineWidth = 2; for (let x = -38; x < 38; x += 2) { g.beginPath(); g.moveTo(X(x), Z(a)); g.lineTo(X(x), Z(b)); g.stroke(); } for (let z = a; z < b; z += 2) { g.beginPath(); g.moveTo(0, Z(z)); g.lineTo(w, Z(z)); g.stroke(); } }
@@ -79,7 +86,7 @@ export function buildWorld(stage, key = 'north') {
 
   const glow = shine ||= canvas(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffff99'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
   // rowhomes
-  const kinds = (key === 'south' ? [['#b98a63', '#fff4dc', '#2d6b4f'], ['#a5402f', '#fbe9cf', '#8a2230'], ['#d8b98a', '#fff', '#28407c'], ['#8f4a3a', '#f3e2c0', '#3b2a5a'], ['#c9785a', '#fff6e4', '#1f5d5a']] : [['#a5402f', '#f3e6d2', '#1f5d5a'], ['#8c3230', '#e9d8b8', '#5a1f3c'], ['#3f8a86', '#fff1d6', '#b5342e'], ['#c0683a', '#fff', '#28407c'], ['#93476a', '#ffe2c4', '#2b2350']]).map(k => new T.MeshLambertMaterial({map: house(...k)}));
+  const garden = key === 'garden', kinds = (key === 'south' ? [['#b98a63', '#fff4dc', '#2d6b4f'], ['#a5402f', '#fbe9cf', '#8a2230'], ['#d8b98a', '#fff', '#28407c'], ['#8f4a3a', '#f3e2c0', '#3b2a5a'], ['#c9785a', '#fff6e4', '#1f5d5a']] : [['#a5402f', '#f3e6d2', '#1f5d5a'], ['#8c3230', '#e9d8b8', '#5a1f3c'], ['#3f8a86', '#fff1d6', '#b5342e'], ['#c0683a', '#fff', '#28407c'], ['#93476a', '#ffe2c4', '#2b2350']]).map(k => new T.MeshLambertMaterial({map: house(...k)}));
   const corn = ['#2f6f5e', '#e4d3b0', '#7a2b3c', '#355a94'].map(flat);
   const row = (x, k, z = -10.4, ry = 0) => { const p = (lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
     let q = p(0, 0); add(new T.PlaneGeometry(4, 8), kinds[k % 5], q[0], 4, q[1], ry); q = p(0, -3.05); box(M.side, 3.98, 7.96, 6, q[0], 0, q[1], ry);
@@ -172,15 +179,19 @@ export function buildWorld(stage, key = 'north') {
   const crateMat = new T.MeshLambertMaterial({map: canvas(128, 128, g => { g.fillStyle = '#d9843f'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#8f4d1c'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120); g.fillStyle = '#2f7a2a'; for (const [a, b, r] of [[44, 54, 16], [84, 54, 16], [64, 42, 19]]) { g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); } g.fillRect(55, 62, 18, 30); })});
   const crateGeo = new T.BoxGeometry(1.1, 1.1, 1.1), group = (x, z) => { const o = new T.Group(); o.position.set(x, 0, z); scene.add(o); return o; };
   const crate = (x, z, y = 0) => { const o = new T.Mesh(crateGeo, crateMat); o.position.set(x, y + .55, z); o.rotation.y = y ? .1 : 0; scene.add(o); plats.push({x, z, w: 1.15, d: 1.15, h: y + 1.1, y, o, cols: ['#d9843f', '#8f4d1c'], on: true}); };
-  const car = (x, z, col, kind) => { const o = group(x, z), body = flat(col), b = (m, w, h, d, X, Y) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(X, Y + h / 2, 0); o.add(q); }, truck = kind === 'truck', L = truck ? 2 : 1.4; if (truck) { b(body, 4.2, 2.1, 2.1, .7, .55); b(M.red, 1.5, 1.4, 2, -2.1, .5); b(M.glass, .1, .6, 1.7, -2.87, 1.2); b(M.iron, 5.8, .2, 1.8, 0, .4); } else { b(body, 4.4, .75, 1.9, 0, .4); b(M.glass, 2.4, .6, 1.65, -.1, 1.12); b(body, 2.3, .12, 1.6, -.1, 1.7); b(M.yellow, .08, .2, 1.5, 2.2, .7); } const tg = new T.CylinderGeometry(.42, .42, .28, 12).rotateX(Math.PI / 2); for (const a of [-L, L]) for (const c of [-.85, .85]) { const q = new T.Mesh(tg, M.tire); q.position.set(a, .42, c); o.add(q); }
+  const hay = [flat('#e8c25a'), flat('#c99a34')], tractor = (o, body, b, x, z, col) => { b(body, 2.3, .85, 1.1, .8, .55); b(M.iron, .12, .6, .9, 1.98, .65); b(M.iron, 3.2, .3, .9, 0, .4); b(body, 1.3, .5, 1.5, -1, .6); b(M.glass, 1.15, 1, 1.2, -1, 1.1); b(body, 1.6, .16, 1.6, -1, 2.1); b(M.iron, .14, .7, .14, 1.3, 1.4); for (const [X, r] of [[-1.05, .85], [1.3, .5]]) for (const c of [-.85, .85]) for (const [m, k, d] of [[M.tire, r, .4], [M.yellow, r * .5, .44]]) { const q = new T.Mesh(new T.CylinderGeometry(k, k, d, 16).rotateX(Math.PI / 2), m); q.position.set(X, r, c); o.add(q); }
+    const cols = [col, '#ffc928', '#17131f']; plats.push({x: x + .8, z, w: 2.4, d: 1.5, h: 1.4, y: 0, o, cols, on: true}, {x: x - 1, z, w: 1.7, d: 1.9, h: 2.26, y: 0, o, cols, on: true}); };
+  const bale = (x, z, y = 0) => { const o = group(x, z), q = new T.Mesh(new T.BoxGeometry(2.1, 1.2, 1.3), hay[0]); q.position.y = y + .6; o.add(q); for (const a of [-.55, .55]) { const s = new T.Mesh(new T.BoxGeometry(.1, 1.24, 1.34), hay[1]); s.position.set(a, y + .6, 0); o.add(s); } plats.push({x, z, w: 2.1, d: 1.3, h: y + 1.2, y, o, cols: ['#e8c25a', '#c99a34', '#fff0b0'], on: true}); };
+  const mudm = flat('#6a4526'), mud = (x, z, q) => { extra.puddles.push([x, z, q]); add(new T.CircleGeometry(q, 22).rotateX(-Math.PI / 2), mudm, x, .035, z); for (let i = 0; i < 4; i++) add(new T.CircleGeometry(q * .4, 12).rotateX(-Math.PI / 2), mudm, x + Math.cos(i * 1.7) * q * .9, .036, z + Math.sin(i * 1.7) * q * .8); };
+  const car = (x, z, col, kind) => { const o = group(x, z), body = flat(col), b = (m, w, h, d, X, Y) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(X, Y + h / 2, 0); o.add(q); }, truck = kind === 'truck', L = truck ? 2 : 1.4; if (kind === 'tractor') return tractor(o, body, b, x, z, col); if (truck) { b(body, 4.2, 2.1, 2.1, .7, .55); b(M.red, 1.5, 1.4, 2, -2.1, .5); b(M.glass, .1, .6, 1.7, -2.87, 1.2); b(M.iron, 5.8, .2, 1.8, 0, .4); } else { b(body, 4.4, .75, 1.9, 0, .4); b(M.glass, 2.4, .6, 1.65, -.1, 1.12); b(body, 2.3, .12, 1.6, -.1, 1.7); b(M.yellow, .08, .2, 1.5, 2.2, .7); } const tg = new T.CylinderGeometry(.42, .42, .28, 12).rotateX(Math.PI / 2); for (const a of [-L, L]) for (const c of [-.85, .85]) { const q = new T.Mesh(tg, M.tire); q.position.set(a, .42, c); o.add(q); }
     const cols = [col, '#93b6dd', '#17131f']; if (truck) plats.push({x: x + .7, z, w: 4.2, d: 2.1, h: 2.65, y: 0, o, cols, on: true}, {x: x - 2.1, z, w: 1.5, d: 2, h: 1.9, y: 0, o, cols, on: true}); else plats.push({x, z, w: 4.4, d: 1.9, h: 1.15, y: 0, o, cols, on: true}, {x: x - .1, z, w: 2.3, d: 1.6, h: 1.82, y: 0, o, cols, on: true}); };
   for (const [x, z, y] of [[-11.6, 1.6, 0], [-10.4, 1.6, 0], [-11, 1.6, 1.1], [6.2, -3.6, 0], [7.4, -3.6, 0], [13.6, 4.6, 0]]) crate(x, z, y);
-  cyl(M.red, .28, .32, .8, 2.6, 0, -6.3); ball(M.red, .3, 2.6, .85, -6.3); cyl(M.yellow, .12, .12, .8, 2.6, .1, -6.3); solid.push([2.6, -6.3, .55]);
-  car(-5.2, -4.1, {north: '#2f8fd0', west: '#e0902a', south: '#d8413a', center: '#f2c230'}[key]);
-  for (const x of key === 'center' ? [-19.5, -10.6, 4.6, 17.4] : [-19.5, -8.2, 5.6, 17.4]) { cyl(M.iron, .07, .1, 5.2, x, 0, -6); box(M.iron, .1, .1, 1.1, x, 5.1, -5.5); const s = new T.Sprite(new T.SpriteMaterial({map: glow, color: '#ffc56b', blending: T.AdditiveBlending, depthWrite: false, fog: false})); s.position.set(x, 5, -5); s.scale.setScalar(3.4); scene.add(s); add(new T.PlaneGeometry(.01, .01), M.iron, x, 0, 0); }
-  tickers.push(...MORE[key]({wall, crates, syrup: extra.syrup, add, box, cyl, ball, M, flat, row, tree, canvas, text, brick, win, crate, car, scene, glow, solid}));
+  if (!garden) { cyl(M.red, .28, .32, .8, 2.6, 0, -6.3); ball(M.red, .3, 2.6, .85, -6.3); cyl(M.yellow, .12, .12, .8, 2.6, .1, -6.3); solid.push([2.6, -6.3, .55]); }
+  car(-5.2, -4.1, {north: '#2f8fd0', west: '#e0902a', south: '#d8413a', center: '#f2c230', garden: '#2f8f3f'}[key], garden && 'tractor');
+  for (const x of garden ? [] : key === 'center' ? [-19.5, -10.6, 4.6, 17.4] : [-19.5, -8.2, 5.6, 17.4]) { cyl(M.iron, .07, .1, 5.2, x, 0, -6); box(M.iron, .1, .1, 1.1, x, 5.1, -5.5); const s = new T.Sprite(new T.SpriteMaterial({map: glow, color: '#ffc56b', blending: T.AdditiveBlending, depthWrite: false, fog: false})); s.position.set(x, 5, -5); s.scale.setScalar(3.4); scene.add(s); add(new T.PlaneGeometry(.01, .01), M.iron, x, 0, 0); }
+  tickers.push(...MORE[key]({wall, crates, syrup: extra.syrup, add, box, cyl, ball, M, flat, row, tree, canvas, text, brick, win, crate, car, bale, mud, scene, glow, solid}));
   // wires across the block
-  for (const [z, y] of key === 'center' ? [] : [[-6, 6.4], [-6.1, 6.9]]) for (let x = -38; x < 146; x += 2) { const d = u => y - .5 * Math.sin(((u + 38) % 12.6) / 12.6 * Math.PI); const g = new T.BoxGeometry(2.05, .04, .04); g.rotateZ(Math.atan2(d(x + 2) - d(x), 2)); add(g, M.iron, x + 1, (d(x) + d(x + 2)) / 2, z); }
+  for (const [z, y] of garden || key === 'center' ? [] : [[-6, 6.4], [-6.1, 6.9]]) for (let x = -38; x < 146; x += 2) { const d = u => y - .5 * Math.sin(((u + 38) % 12.6) / 12.6 * Math.PI); const g = new T.BoxGeometry(2.05, .04, .04); g.rotateZ(Math.atan2(d(x + 2) - d(x), 2)); add(g, M.iron, x + 1, (d(x) + d(x + 2)) / 2, z); }
 
   // skyline with City Hall
   if (key !== 'center') {
@@ -189,13 +200,13 @@ export function buildWorld(stage, key = 'north') {
     for (let x = 0; x < w; x += R(70, 34)) lit(x, h - R(170, 90), R(70, 36), 300, '#6a2f78'); for (let i = 0; i < 16; i++) lit(620 + i * 54, h - R(290, 160), 46, 400, '#54246c');
     for (const [x, t] of [[760, 330], [850, 300], [1180, 380], [1290, 260]]) { lit(x, h - t, 58, t, '#472063'); g.fillStyle = '#472063'; g.beginPath(); g.moveTo(x, h - t); g.lineTo(x + 29, h - t - 62); g.lineTo(x + 58, h - t); g.fill(); }
     const c = 1024; g.fillStyle = '#ffcf9a'; g.fillRect(c - 70, h - 130, 140, 130); g.fillRect(c - 24, h - 290, 48, 180); g.fillRect(c - 16, h - 330, 32, 44); g.beginPath(); g.moveTo(c - 18, h - 328); g.quadraticCurveTo(c, h - 380, c + 18, h - 328); g.fill(); g.fillRect(c - 3, h - 402, 6, 40); g.fillStyle = '#fff8d8'; g.beginPath(); g.arc(c, h - 262, 15, 0, 7); g.fill(); })}));
-  far.position.set(2, 8.6, -120); scene.add(far); extra.far = far; if (key === 'west') far.material.color.set('#b9d8ff'); if (key === 'south') far.material.color.set('#ffc4a8'); }
+  far.position.set(2, 8.6, -120); scene.add(far); extra.far = far; if (key === 'west') far.material.color.set('#b9d8ff'); if (key === 'south') far.material.color.set('#ffc4a8'); if (garden) { far.material.color.set('#bfe4ff'); far.material.opacity = .55; } }
 
   for (const [m, q] of bag) for (const gs of q.values()) { for (const g of gs) g.deleteAttribute('uv1'); const mesh = new T.Mesh(mergeGeometries(gs), m); mesh.matrixAutoUpdate = false; scene.add(mesh); }
   // candy walls between the parts of the neighborhood
   const parts = PARTS[key], gates = parts.slice(0, -1).map((p, i) => { const o = new T.Group(), x = (i ? (p.x1 + parts[i + 1].x0) / 2 : 19.6), cs = ['#ff86bd', '#8d4fd0', '#5fd6c8', '#ffd23f'].map(c => new T.MeshLambertMaterial({color: c})); for (let k = 0; k < 17; k++) for (let y = 0; y < 3; y++) { const m = new T.Mesh(new T.BoxGeometry(1.1, .95, 1), cs[(k + y) % 4]); m.position.set((k % 2) * .2, .5 + y * .95, -8.2 + k); m.rotation.set(0, (k * 7 + y) % 3 * .12, (k + y) % 2 * .08); o.add(m); } o.position.x = x; scene.add(o); return {o, x, up: true, h: 1}; });
   let clock = 0;
-  return {seeds: SEED[key], solid, plats, gates, parts, glow, puddles: extra.puddles, trolley: extra.trolley, key,
+  return {seeds: SEED[key], babies: garden ? BABIES : [], solid, plats, gates, parts, glow, puddles: extra.puddles, trolley: extra.trolley, key,
     tick(dt, x = 0) { clock += dt; extra.tick?.(dt); for (const f of tickers) f(dt, clock); sky.position.x = x; if (extra.far) extra.far.position.x = 2 + x * .93; for (const g of gates) { g.h += ((g.up ? 1 : 0) - g.h) * Math.min(1, dt * 9); g.o.visible = g.h > .03; g.o.scale.y = Math.max(.01, g.h); } },
     reset() { for (const p of plats) { p.on = true; p.o.visible = true; } for (const g of gates) g.up = true; },
     drop() { stage.remove(scene); scene.traverse(o => { o.geometry?.dispose(); if (o.material && o.material.map !== glow) { o.material.map?.dispose(); o.material.dispose(); } }); }};

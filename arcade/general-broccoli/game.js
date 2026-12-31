@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {buildWorld} from './world.js';
+import {MADE, baby, cage} from './made.js';
 
 /* ---------- things you will want to change ---------- */
 const FOES = {
@@ -12,6 +13,11 @@ const FOES = {
   puff:  {h: 1,    hops: 1, hp: 1, speed: 5,   r: .55, dmg: 5,  pts: 50,  col: ['#ff9ccb', '#7fd8f0', '#fff']},
   dog:   {h: 1.9,  hops: 1, hp: 6, speed: 2.6, r: .95, dmg: 14, pts: 250, col: ['#4a4a6a', '#ff4d5e', '#49d0e0'], reach: 6.5, lunge: [.55, 13]},
   beast: {h: 2.7,  hp: 13, speed: 2.1, r: 1,  dmg: 16, pts: 400, col: ['#a8325a', '#ff9a2e', '#2fa8a0'], throws: 4},
+  // the Sugar Mafia
+  lump: {h: 1.25, hops: 1, hp: 2, speed: 3.6, r: .6, dmg: 7, pts: 100, col: ['#ffffff', '#ff86bd', '#ffe0f0'], hop: 1},
+  goon: {h: 2.3, hops: 1, hp: 5, speed: 3, r: .8, dmg: 12, pts: 200, col: ['#ffffff', '#25213a', '#ff5fa8']},
+  capo: {h: 2.6, hp: 6, speed: 2.3, r: .85, dmg: 12, pts: 300, col: ['#ffffff', '#7a4fd0', '#ffd23f'], throws: 2.9, cube: 1},
+  bigl: {boss: 1, cube: 1, h: 6, hp: 640, speed: 2.4, r: 2.1, dmg: 22, pts: 8000, col: ['#ffffff', '#ff86bd', '#ffd23f'], moves: ['fan', 'slam', 'dash', 'burst']},
   boss:  {boss: 1, h: 5.4, hp: 440, speed: 2.1, r: 2,   dmg: 20, pts: 5000, col: ['#ff9ccb', '#58b9ee', '#fff'], moves: ['fan', 'fan', 'slam']},
   taff:  {boss: 1, h: 5,   hp: 560, speed: 2.5, r: 2,   dmg: 20, pts: 6000, col: ['#b03a6a', '#ff9a3e', '#ffd27a'], moves: ['dash', 'fan', 'slam', 'dash']},
   bag:   {boss: 1, h: 5.6, hp: 680, speed: 2.1, r: 1.9, dmg: 22, pts: 7000, col: ['#f2a52e', '#ffd23f', '#3a5fc0'], moves: ['burst', 'slam', 'burst', 'dash']},
@@ -26,6 +32,9 @@ const PLACES = [
     {tag: 'Syrup on the street! It slows you down, so jump it.', max: 10, every: .7, foes: {chip: 9, puff: 12}}, {tag: 'Taffy Beasts at the market!', max: 10, every: .7, foes: {beast: 6, cone: 10, blob: 5}}, {tag: 'Paint the alley green!', max: 11, every: .6, foes: {taffy: 12, chip: 7, puff: 8}}, {tag: 'Game day! Everybody is here.', max: 12, every: .5, foes: {beast: 7, dog: 8, chip: 7, puff: 10}}], help: ['chip', 'puff', 'puff']},
   {key: 'center', name: 'Center City', boss: 'melon', bossName: 'The Mutant Melon', songs: [20, 17, 19, 8, 21, 5, 6], waves: [
     {tag: 'Gumballs from the sky! Stay out of the red circles.', max: 11, every: .6, foes: {taffy: 12, puff: 14}}, {tag: 'They want the whole city!', max: 12, every: .55, foes: {dog: 9, beast: 6, cone: 10}}, {tag: 'Splash them at the fountain!', max: 12, every: .5, foes: {puff: 16, taffy: 12, chip: 6}}, {tag: 'No permits for monsters!', max: 14, every: .45, foes: {beast: 10, chip: 10, dog: 9, taffy: 10}}], help: ['dog', 'taffy', 'puff']},
+  {key: 'garden', name: 'Broccoli Gardens', isNew: true, boss: 'bigl', bossName: 'Big Lump of the Sugar Mafia', songs: [10, 11, 21, 2, 9], waves: [
+    {tag: 'Sugar Mafia! Run into the cages to free the babies.', max: 8, every: .9, foes: {lump: 11, goon: 3}}, {tag: 'They wear suits, but they are only sugar.', max: 9, every: .8, foes: {goon: 9, lump: 8}},
+    {tag: 'Purple hats throw sugar cubes. Jump!', max: 10, every: .7, foes: {capo: 6, goon: 6, lump: 8}}, {tag: 'Keep the babies behind you!', max: 11, every: .6, foes: {goon: 10, capo: 7, lump: 12}}], help: ['lump', 'lump', 'goon']},
 ];
 const SONGS = ['', 'Water Malone: The First Red King', 'General Broccoli: Last Stand Green', 'Colonel Corn: Sweet War', 'Sweet Enough', 'Sweet Talk', 'The Words I Never Finished', 'Corny: Sweet Rebellion', 'Kernels of War', 'Fruit Force', 'Veggie Force: Rise of the Roots', 'The Garden of Care', 'Cotton Crunch: Carnage Carnival', 'Mystery Meat', 'Mystery Meat 2: The Secret Menu', 'Good Chips vs Bad Chips', 'Ginger Ninja x Garlic Ninja', 'Mutant Fruit', 'Brainberry Clan', 'Dragon Fruit', 'The Great Food Fight', 'Harvest of Victory', 'We Are the Power'];
 const LEVELS = {little: {auto: true, hurt: .5, slow: .85, tough: .7, drop: .3}, big: {auto: false, hurt: 1.25, slow: 1.2, tough: 1.35, drop: .14}};
@@ -37,7 +46,7 @@ const show = (i, on) => { $(i).hidden = !on; };
 const store = {get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }};
 
 // everything the player keeps: cash, lives, grenades and upgrades. No limits on any of them.
-const bank = (() => { const d = {cash: 0, lives: 3, nades: 0, up: {}, wins: [0, 0, 0, 0]}; try { Object.assign(d, JSON.parse(store.get('grb-save') || '{}')); } catch { /* start fresh */ } return d; })(), up = k => bank.up[k] || 0;
+const bank = (() => { const d = {cash: 0, lives: 3, nades: 0, up: {}, wins: [], reach: [], babies: 0, at: [0, 0]}; try { Object.assign(d, JSON.parse(store.get('grb-save') || '{}')); } catch { /* start fresh */ } for (let i = 0; i < PLACES.length; i++) { d.wins[i] ||= 0; d.reach[i] ||= 0; } return d; })(), up = k => bank.up[k] || 0;
 const GEAR = [
   {k: 'gun', name: 'Stronger blaster', tell: 'Hits 20% harder', max: 8, cost: n => 150 + n * 150},
   {k: 'hp', name: 'Tougher General', tell: '20 more health', max: 8, cost: n => 120 + n * 120},
@@ -84,7 +93,7 @@ const models = {}, loader = new GLTFLoader();
 let world, glow, mode = 'load';
 const kindsOf = p => [...new Set([...p.waves.flatMap(w => Object.keys(w.foes)), ...p.help, p.boss])];
 const pending = {};
-const load = k => pending[k] ||= (async () => { const g = await loader.parseAsync(Uint8Array.from(atob((await import(`./m/${k}.js`)).default), c => c.charCodeAt(0)).buffer, ''); g.scene.traverse(o => { if (o.isMesh) { const map = o.material.map; map.anisotropy = 2; o.material = new T.MeshLambertMaterial({map}); o.frustumCulled = k !== 'general'; } }); models[k] = g; })();
+const load = k => pending[k] ||= (async () => { if (MADE[k]) { models[k] = {scene: MADE[k]()}; return; } const g = await loader.parseAsync(Uint8Array.from(atob((await import(`./m/${k}.js`)).default), c => c.charCodeAt(0)).buffer, ''); g.scene.traverse(o => { if (o.isMesh) { const map = o.material.map; map.anisotropy = 2; o.material = new T.MeshLambertMaterial({map}); o.frustumCulled = k !== 'general'; } }); models[k] = g; })();
 async function need(list) { let n = 0; const bar = $('load').querySelector('i'); bar.style.width = '4%'; await Promise.all(list.map(k => load(k).then(() => { bar.style.width = 100 * ++n / list.length + '%'; }))); }
 function setWorld(key) { if (world?.key === key) return; world?.drop(); world = buildWorld(scene, key); glow = world.glow; }
 async function boot() {
@@ -118,8 +127,8 @@ function setup() {
   core = part(new T.SphereGeometry(.12, 10, 8), new T.MeshBasicMaterial({color: '#ffe680'}), 0, .1, .22); core.add(spark('#ffc02e', .8, .8)); muzzle = spark('#c6ff6b', 1.5); muzzle.position.z = .95; gun.add(muzzle); scene.add(gun);
   const flo = new T.IcosahedronGeometry(.17, 1), flm = new T.MeshBasicMaterial({color: '#b8ff5e'});
   for (let i = 0; i < 36; i++) { const m = new T.Mesh(flo, flm); m.add(spark('#6dff3a', 1.25, .75)); m.visible = false; scene.add(m); shots.push({m, v: V(), t: 0}); }
-  const chip = new T.SphereGeometry(.42, 10, 6).scale(1, .22, .75), cane = new T.TorusGeometry(.3, .11, 6, 10, Math.PI * 1.25); const cm = L('#f5bd3d'), pm = L('#ff86bd');
-  for (let i = 0; i < 24; i++) { const m = new T.Group(), a = new T.Mesh(chip, cm), b = new T.Mesh(cane, pm), c = new T.Mesh(new T.CylinderGeometry(.11, .11, .9, 6), pm); c.position.set(.3, -.42, 0); b.add(c); m.add(a, b, spark('#ff5a7a', 1.7, .5)); m.visible = false; scene.add(m); bad.push({m, a, b, v: V(), t: 0, sh: shadow(.9)}); }
+  const chip = new T.SphereGeometry(.42, 10, 6).scale(1, .22, .75), cane = new T.TorusGeometry(.3, .11, 6, 10, Math.PI * 1.25); const lumpG = new T.BoxGeometry(.55, .55, .55), lumpM = L('#ffffff'), cm = L('#f5bd3d'), pm = L('#ff86bd');
+  for (let i = 0; i < 24; i++) { const m = new T.Group(), a = new T.Mesh(chip, cm), b = new T.Mesh(cane, pm), sg = new T.Mesh(lumpG, lumpM), c = new T.Mesh(new T.CylinderGeometry(.11, .11, .9, 6), pm); c.position.set(.3, -.42, 0); b.add(c); m.add(a, b, sg, spark('#ff5a7a', 1.7, .5)); m.visible = false; scene.add(m); bad.push({m, a, b, sg, v: V(), t: 0, sh: shadow(.9)}); }
   for (let i = 0; i < 4; i++) { const m = models.nade.scene.clone(); m.scale.setScalar(.62); const q = new T.Group(); q.add(m, spark('#6dff3a', 1.6, .6)); q.visible = false; scene.add(q); nades.push({m: q, a: V(), b: V(), t: -1}); }
   bits = new T.InstancedMesh(new T.IcosahedronGeometry(.13, 0), new T.MeshLambertMaterial(), 260); bits.frustumCulled = false; bits.instanceColor = new T.InstancedBufferAttribute(new Float32Array(780), 3); scene.add(bits);
   const zero = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 260; i++) { bit.push({t: 0, p: V(), v: V(), s: 1}); bits.setMatrixAt(i, zero); }
@@ -149,31 +158,34 @@ let msgT; function say(a, b = '', d = 2.2) { const m = $('msg'); m.textContent =
 let shake = 0;
 
 /* ---------- game state ---------- */
-let A = {x0: -18.5, x1: 18.5, z0: -8.3, z1: 7}; const partNow = () => world.parts[Math.min(S.part || 0, world.parts.length - 1)];
+let A = {x0: -18.5, x1: 18.5, z0: -8.3, z1: 7}; const hard = () => [0, 1, 2, 3, 1][S.place], partNow = () => world.parts[Math.min(S.part || 0, world.parts.length - 1)];
 const S = {}; let L = LEVELS.little, lv = 'little';
-function toTitle() { keep(); mode = 'title'; clear();  G.pos.set(4.2, 0, 2.2); G.yaw = -1.05; G.o.visible = gun.visible = true; G.y = G.vy = G.air = G.spin = 0; aimer.visible = false; play('idle', 0); show('shop', false); drawMap(); show('title', true); show('hud', false); show('end', false); show('paus', false); music.pause(); }
+function toTitle() { keep(); mode = 'title'; clear(); setBabies(1e9);  G.pos.set(4.2, 0, 2.2); G.yaw = -1.05; G.o.visible = gun.visible = true; G.y = G.vy = G.air = G.spin = 0; aimer.visible = false; play('idle', 0); show('shop', false); drawMap(); show('title', true); show('hud', false); show('end', false); show('paus', false); music.pause(); }
 function clear() { world.reset?.(); A = {...world.parts[0]}; for (const q of waves) { q.t = 0; q.m.visible = false; } for (const q of drops) { q.t = 0; q.ring.visible = q.ball.visible = false; } if (world?.trolley) { world.trolley.on = false; world.trolley.o.visible = false; } aimer.visible = false; for (const f of foes) kill(f); foes.length = 0; for (const s of [...shots, ...bad]) { s.t = 0; s.m.visible = false; if (s.sh) s.sh.visible = false; } for (const p of picks) { p.on = false; p.m.visible = false; } for (const n of nades) { n.t = -1; n.m.visible = false; } }
 const EVERY = () => !/junglestar\.net$|^localhost$/.test(location.hostname) || store.get('jsk-open-all') === '1'; // Isaac's own copy, and grown-ups who opened every game
-const open = () => EVERY() ? 3 : clamp(+store.get('grb-open') || 0, 0, 3);
+const LAST = PLACES.length - 1, open = () => EVERY() ? LAST : clamp(+store.get('grb-open') || 0, 0, LAST);
+const placeOpen = i => i <= open() || (PLACES[i].isNew && open() > 0), levelOpen = (i, k) => placeOpen(i) && (EVERY() || i < open() || bank.wins[i] > 0 || k <= bank.reach[i]), levelNo = (i, k) => i * 5 + k + 1;
 const keep = () => { if (S.wave !== undefined && S.live) { bank.lives = Math.max(S.lives, S.state === 'lost' ? 3 : 1); bank.nades = S.nades; } save(); }; // copy what you are carrying into the save
 /* ---------- the start menu ---------- */
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 function drawMap() { lv = bank.lv || 'little'; for (const [id, k] of [['p1', 'little'], ['p2', 'big']]) { $(id).classList.toggle('on', lv === k); $(id).setAttribute('aria-pressed', lv === k); } $('gcs').textContent = '$' + bank.cash.toLocaleString();
-  $('map').replaceChildren(...PLACES.map((p, i) => { const off = i > open(), go = el('button', 'go'); go.append(el('b', '', p.name), el('small', '', off ? `Save ${PLACES[i - 1].name} first` : bank.wins[i] ? 'Saved! Play again' : 'Save it')); go.disabled = off; go.onclick = () => start(lv, 0, i); return go; })); }
+  let [pi, pk] = bank.at; if (!PLACES[pi] || !levelOpen(pi, pk)) pi = pk = 0;
+  $('pn').textContent = `Play level ${levelNo(pi, pk)}`; $('pw').textContent = PLACES[pi].name; $('pl').onclick = () => start(lv, pk, pi);
+  $('map').replaceChildren(...PLACES.map((p, i) => { const c = el('div', 'pc'), on = placeOpen(i), h = el('div', 'ph'), r = el('div', 'lvs'); h.append(el('b', '', p.name)); if (p.isNew) h.append(el('i', '', 'New')); h.append(el('small', '', on ? (bank.wins[i] ? 'Saved!' : '') : p.isNew ? 'Save North Philly first' : `Save ${PLACES[i - 1].name} first`)); for (let k = 0; k < 5; k++) { const b = el('button', k === 4 ? 'bs' : '', levelNo(i, k)); b.setAttribute('aria-label', `Level ${levelNo(i, k)}${k === 4 ? ', boss' : ''}`); b.disabled = !levelOpen(i, k); b.onclick = () => start(lv, k, i); r.append(b); } c.append(h, r); if (p.isNew) c.classList.add('nw'); return c; })); }
 function openShop() { show('shop', true); drawShop(); }
 function drawShop() { $('shc').textContent = '$' + bank.cash.toLocaleString(); $('shg').replaceChildren(...GEAR.map(g => { const n = up(g.k), full = !g.give && n >= g.max, c = g.cost(n), b = document.createElement('button'), a = document.createElement('b'), t = document.createElement('small'), q = document.createElement('span'); a.textContent = g.name; t.textContent = g.give ? `${g.tell}. You have ${bank[g.give]}` : `${g.tell}. Level ${n} of ${g.max}`; q.textContent = full ? 'Maxed out' : '$' + c; b.append(a, t); if (!g.give) { const i = document.createElement('i'); i.style.setProperty('--n', n / g.max); b.append(i); } b.append(q); b.disabled = full || bank.cash < c; b.onclick = () => { bank.cash -= c; if (g.give) bank[g.give] += g.n; else bank.up[g.k] = n + 1; save(); sfx.get(); drawShop(); }; return b; })); }
 let pickPlace = 0;
 async function toPlace(i) { show('load', true); $('lt').textContent = `Heading to ${PLACES[i].name}`; await new Promise(r => setTimeout(r, 40)); try { await need(kindsOf(PLACES[i])); setWorld(PLACES[i].key); } catch (e) { console.error(e); } show('load', false); }
 async function start(k, from = 0, place = pickPlace, keep = null) {
   bank.lv = k; audioOn(); lv = k; L = LEVELS[k]; mode = 'load'; if (world.key !== PLACES[place].key) await toPlace(place); pickPlace = place; clear();
-  const same = keep && keep.place === place; Object.assign(S, {place, round: keep?.round || 0, score: keep?.score || 0, sun: keep?.sun || 0, nades: Math.max(bank.nades, place || from || keep?.round ? 3 : 0), live: true, wave: from - 1, part: Math.min(from, world.parts.length - 1), lives: Math.max(3, bank.lives), seeds: keep?.seeds || 0, state: 'gap', t: 1.6, combo: 0, ct: 0, power: Math.min(4, [1, 2, 2, 3][place] + from + (keep?.round ? 1 : 0)), left: [], spawn: 0, boss: null, kills: 0, haz: 9});
-  A = {...partNow()}; seeds.forEach((q, i) => { const p = world.seeds[i]; q.on = false; q.m.visible = false; if (p) { [q.x, q.z, q.y] = p; q.on = q.x > A.x0 - 8; q.m.position.set(q.x, q.y, q.z); } }); G.pos.set(world.parts.length < 2 ? 0 : S.part ? A.x0 + 3 : -7, 0, 1.5); G.vel.set(0, 0, 0); G.yaw = world.parts.length > 1 ? Math.PI * .6 : Math.PI; G.hp = MAX(); G.inv = 1; G.busy = G.cool = G.y = G.vy = G.air = G.spin = 0; cur = null; mix.stopAllAction(); play('idle', 0);
+  const same = keep && keep.place === place; Object.assign(S, {place, round: keep?.round || 0, score: keep?.score || 0, sun: keep?.sun || 0, nades: Math.max(bank.nades, place || from || keep?.round ? 3 : 0), live: true, wave: from - 1, part: Math.min(from, world.parts.length - 1), lives: Math.max(3, bank.lives), seeds: keep?.seeds || 0, state: 'gap', t: 1.6, combo: 0, ct: 0, power: Math.min(4, [1, 2, 2, 3, 2][place] + from + (keep?.round ? 1 : 0)), left: [], spawn: 0, boss: null, kills: 0, haz: 9});
+  A = {...partNow()}; seeds.forEach((q, i) => { const p = world.seeds[i]; q.on = false; q.m.visible = false; if (p) { [q.x, q.z, q.y] = p; q.on = q.x > A.x0 - 8; q.m.position.set(q.x, q.y, q.z); } }); setBabies(A.x0); G.pos.set(world.parts.length < 2 ? 0 : S.part ? A.x0 + 3 : -7, 0, 1.5); G.vel.set(0, 0, 0); G.yaw = world.parts.length > 1 ? Math.PI * .6 : Math.PI; G.hp = MAX(); G.inv = 1; G.busy = G.cool = G.y = G.vy = G.air = G.spin = 0; cur = null; mix.stopAllAction(); play('idle', 0);
   for (const i of ['title', 'end', 'paus', 'gate']) show(i, false); show('hud', true); show('boss', false); mode = 'play'; tl = 0; if (!same || music.ended || !music.src) queue(PLACES[place].songs); else if (!muted) music.play().catch(() => {});
   if (!from) say(PLACES[place].name, S.round ? `Round ${S.round + 1}. They came back stronger!` : world.parts.length > 1 ? 'Clear the block and keep moving right!' : 'Save the block, General!', 1.5); hud();
 }
-const waveOf = n => PLACES[S.place].waves[n] || {tag: PLACES[S.place].bossName + '!', boss: true, max: 6, every: 4, foes: {}}; const bossAt = () => PLACES[S.place].waves.length, waveName = n => n >= bossAt() ? 'Boss' : `Wave ${n + 1}`;
-function nextWave() { keep(); S.wave++; const w = waveOf(S.wave); S.state = 'fight'; S.left = Object.entries(w.foes).flatMap(([k, n]) => Array(n).fill(k)); for (let i = S.left.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [S.left[i], S.left[j]] = [S.left[j], S.left[i]]; } S.spawn = 1.2; if (S.wave === 1) S.nades = 3; if (S.wave > 1) S.nades = Math.max(S.nades, 3); say(waveName(S.wave), w.tag); sfx.wave(); if (w.boss) { S.boss = spawn(PLACES[S.place].boss, V(A.x1 - 5.5, 0, -2)); $('bn').textContent = PLACES[S.place].bossName; show('boss', true); shake = .6; } hud(); }
-function hud() { $('hp').firstElementChild.style.width = clamp(100 * G.hp / MAX(), 0, 100) + '%'; $('hp').firstElementChild.style.background = G.hp < 30 ? '#ff4d6d' : ''; $('sc').textContent = S.score.toLocaleString() + (S.combo > 2 ? `  x${mult()}` : ''); const w = waveOf(Math.max(0, S.wave)); $('wv').firstElementChild.textContent = S.state === 'shop' ? 'Get your greens' : S.state === 'go' ? 'Keep moving' : waveName(Math.max(0, S.wave)); $('wv').lastElementChild.textContent = S.state === 'fight' && !w.boss ? `${S.left.length + foes.length} left` : partNow().name || PLACES[S.place].name; $('lf').innerHTML = `<i></i>${Math.max(0, S.lives)}`; $('csh').textContent = '$' + bank.cash.toLocaleString(); $('sd').textContent = S.seeds; show('sdw', world.parts.length > 1); $('bb').style.setProperty('--s', S.sun); $('bb').classList.toggle('on', S.sun >= 100); $('bg').querySelector('em').textContent = S.nades; $('bg').classList.toggle('off', !S.nades); if (S.boss) $('boss').querySelector('i').style.width = clamp(100 * S.boss.hp / S.boss.max, 0, 100) + '%'; }
+const waveOf = n => PLACES[S.place].waves[n] || {tag: PLACES[S.place].bossName + '!', boss: true, max: 6, every: 4, foes: {}}; const bossAt = () => PLACES[S.place].waves.length, waveName = n => `Level ${levelNo(S.place, Math.min(n, bossAt()))}`;
+function nextWave() { S.wave++; bank.reach[S.place] = Math.max(bank.reach[S.place], S.wave); bank.at = [S.place, S.wave]; keep(); const w = waveOf(S.wave); S.state = 'fight'; S.left = Object.entries(w.foes).flatMap(([k, n]) => Array(n).fill(k)); for (let i = S.left.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [S.left[i], S.left[j]] = [S.left[j], S.left[i]]; } S.spawn = 1.2; if (S.wave === 1) S.nades = 3; if (S.wave > 1) S.nades = Math.max(S.nades, 3); say(waveName(S.wave), w.tag); sfx.wave(); if (w.boss) { S.boss = spawn(PLACES[S.place].boss, V(A.x1 - 5.5, 0, -2)); $('bn').textContent = PLACES[S.place].bossName; show('boss', true); shake = .6; } hud(); }
+function hud() { $('hp').firstElementChild.style.width = clamp(100 * G.hp / MAX(), 0, 100) + '%'; $('hp').firstElementChild.style.background = G.hp < 30 ? '#ff4d6d' : ''; $('sc').textContent = S.score.toLocaleString() + (S.combo > 2 ? `  x${mult()}` : ''); const w = waveOf(Math.max(0, S.wave)); $('wv').firstElementChild.textContent = S.state === 'shop' ? 'Get your greens' : S.state === 'go' ? 'Keep moving' : waveName(Math.max(0, S.wave)); $('wv').lastElementChild.textContent = S.state === 'fight' && !w.boss ? `${S.left.length + foes.length} left` : partNow().name || PLACES[S.place].name; $('lf').innerHTML = `<i></i>${Math.max(0, S.lives)}`; $('csh').textContent = '$' + bank.cash.toLocaleString(); $('sd').textContent = S.seeds; show('bbw', world.babies.length > 0); $('bbn').textContent = `${S.babies} of ${babes.filter(b => b.on).length}`; show('sdw', world.parts.length > 1); $('bb').style.setProperty('--s', S.sun); $('bb').classList.toggle('on', S.sun >= 100); $('bg').querySelector('em').textContent = S.nades; $('bg').classList.toggle('off', !S.nades); if (S.boss) $('boss').querySelector('i').style.width = clamp(100 * S.boss.hp / S.boss.max, 0, 100) + '%'; }
 const mult = () => Math.min(5, 1 + (S.combo / 3 | 0));
 
 /* ---------- enemies ---------- */
@@ -181,7 +193,7 @@ const pool = {};
 function spawn(kind, at) {
   const K = FOES[kind]; let f = pool[kind]?.pop();
   if (!f) { const o = new T.Group(), b = models[kind].scene.clone(); let mat; b.traverse(m => { if (m.isMesh) mat = m.material = m.material.clone(); }); b.scale.setScalar(K.h); o.add(b); scene.add(o); f = {kind, K, o, b, mat, sh: shadow(K.r * 3)}; }
-  const side = Math.random() < .5 ? -1 : 1; const T2 = L.tough * (1 + S.place * (K.boss ? 0 : .12) + S.round * .45); Object.assign(f, {fast: 1 + S.place * .05 + S.round * .1, hp: K.hp * T2, max: K.hp * T2, side, hy: 0, p: at || V(side < 0 ? A.x0 - 2 : A.x1 + 2, 0, rnd(A.z0 + 3, A.z1 - 2)), k: V(), ph: rnd(0, 6), st: 'go', t: 0, fl: 0, in: 0, cd: rnd(1.4, 3), yaw: 0, jy: 0, n: 0});
+  const side = Math.random() < .5 ? -1 : 1; const T2 = L.tough * (1 + hard() * (K.boss ? 0 : .12) + S.round * .45); Object.assign(f, {fast: 1 + hard() * .05 + S.round * .1, hp: K.hp * T2, max: K.hp * T2, side, hy: 0, p: at || V(side < 0 ? A.x0 - 2 : A.x1 + 2, 0, rnd(A.z0 + 3, A.z1 - 2)), k: V(), ph: rnd(0, 6), st: 'go', t: 0, fl: 0, in: 0, cd: rnd(1.4, 3), yaw: 0, jy: 0, n: 0});
   f.o.visible = f.sh.visible = true; f.mat.emissive.set(0); foes.push(f); return f;
 }
 function kill(f) { f.o.visible = f.sh.visible = false; (pool[f.kind] ||= []).push(f); }
@@ -192,7 +204,7 @@ function hurtFoe(f, d, from) {
   else S.sun = Math.min(100, S.sun + .7 * d); hud();
 }
 function hurtMe(d, from) { if (G.inv > 0 || mode !== 'play' || S.state === 'won' || S.state === 'down') return; G.hp -= d * L.hurt; G.inv = 1; shake = .35; S.combo = 0; sfx.hurt(); $('hurt').animate([{opacity: .9}, {opacity: 0}], 450); if (from) G.vel.add(V().subVectors(G.pos, from).setY(0).normalize().multiplyScalar(11)); if (G.hp <= 0) lost(); hud(); }
-function throwBad(from, to, sp, cane) { const b = bad.find(b => b.t <= 0); if (!b) return; b.t = 3.2; b.m.position.copy(from); b.v.subVectors(to, from).setY(0).normalize().multiplyScalar(sp); b.a.visible = !cane; b.b.visible = !!cane; b.m.visible = b.sh.visible = true; }
+function throwBad(from, to, sp, cane) { const b = bad.find(b => b.t <= 0); if (!b) return; b.t = 3.2; b.m.position.copy(from); b.v.subVectors(to, from).setY(0).normalize().multiplyScalar(sp); b.a.visible = !cane; b.b.visible = cane === true; b.sg.visible = cane === 2; b.m.visible = b.sh.visible = true; }
 function drop(p, kind, stay) { const q = picks.find(q => !q.on) || picks[0]; q.on = true; q.kind = kind; q.t = stay ? 1e9 : 11; q.m.visible = true; q.m.carrot.visible = kind === 'carrot' || kind === 'store'; q.m.sun.visible = kind === 'sun'; q.m.nade.visible = kind === 'nade'; q.m.scale.setScalar(kind === 'store' ? 1.5 : 1); q.m.position.set(clamp(p.x, A.x0 + 1.5, A.x1 - 1.5), 0, clamp(p.z, A.z0 + .9, A.z1 - 1)); return q; }
 
 function stepFoe(f, dt) {
@@ -203,12 +215,12 @@ function stepFoe(f, dt) {
     if (dist < (K.reach || K.r + 1.15) && f.cd < 1.4) { f.st = 'wind'; f.t = .48 / L.slow; } else if (K.throws && f.cd < 0 && dist < 12) { f.st = 'toss'; f.t = .55; }
     if (K.hops && G.y > .8 && dist < 5.2 && f.cd < 1.7 && f.st === 'go') { f.st = 'hop'; f.t = .6; f.a = f.p.clone(); f.to = G.pos.clone().setY(0); f.top = G.y; tone(260, 700, .2, 'square', .08); }
     const mv = d.clone(); if (f.kind === 'cone') { const w = Math.sin(f.ph * 2.6) * .8; mv.set(d.x - d.z * w, 0, d.z + d.x * w).normalize(); tilt = Math.cos(f.ph * 2.6) * .28; }
-    if (f.kind === 'blob') { const h = f.ph * 3.6 % Math.PI; y = Math.sin(h) * .55; sy = 1 + .16 * Math.sin(h * 2 - .6); sp *= y > .08 ? 1.35 : .3; } else if (f.kind === 'taffy') { const h = f.ph * 6; y = Math.abs(Math.sin(h)) * .3; sy = 1 + .13 * Math.sin(h * 2); tilt = Math.sin(h) * .16; } else if (f.kind === 'puff') { y = Math.abs(Math.sin(f.ph * 9)) * .5; sy = 1 + .2 * Math.sin(f.ph * 18); } else if (f.kind === 'dog') { y = Math.abs(Math.sin(f.ph * 7)) * .25; tilt = Math.sin(f.ph * 7) * .08; } else if (f.kind === 'chip' || f.kind === 'beast') { const h = f.ph * 4.4; y = Math.abs(Math.sin(h)) * .14; tilt = Math.sin(h) * .13; } else y = .1 + Math.abs(Math.sin(f.ph * 5)) * .12;
+    if (f.kind === 'blob' || K.hop) { const h = f.ph * 3.6 % Math.PI; y = Math.sin(h) * .55; sy = 1 + .16 * Math.sin(h * 2 - .6); sp *= y > .08 ? 1.35 : .3; } else if (f.kind === 'taffy') { const h = f.ph * 6; y = Math.abs(Math.sin(h)) * .3; sy = 1 + .13 * Math.sin(h * 2); tilt = Math.sin(h) * .16; } else if (f.kind === 'puff') { y = Math.abs(Math.sin(f.ph * 9)) * .5; sy = 1 + .2 * Math.sin(f.ph * 18); } else if (f.kind === 'dog') { y = Math.abs(Math.sin(f.ph * 7)) * .25; tilt = Math.sin(f.ph * 7) * .08; } else if (f.kind === 'chip' || f.kind === 'beast' || K.cube || f.kind === 'goon') { const h = f.ph * 4.4; y = Math.abs(Math.sin(h)) * .14; tilt = Math.sin(h) * .13; } else y = .1 + Math.abs(Math.sin(f.ph * 5)) * .12;
     f.p.addScaledVector(mv, sp * dt);
   } else if (f.st === 'wind') { f.t -= dt; sy = .72; sx = 1.18; if (f.t < 0) { f.st = 'lunge'; f.t = K.lunge ? K.lunge[0] : .26; f.d = d.clone(); f.cd = K.lunge ? 2.6 : f.cd; } }
   else if (f.st === 'lunge') { f.t -= dt; f.p.addScaledVector(f.d, (K.lunge ? K.lunge[1] : 8.5) * dt); y = .3; sy = 1.2; sx = .88; if (dist < K.r + .75 && G.y < 1) hurtMe(K.dmg, f.p); if (f.t < 0) { f.st = 'rest'; f.t = .8; } }
   else if (f.st === 'hop') { f.t -= dt; const q = 1 - Math.max(0, f.t) / .6; f.p.lerpVectors(f.a, f.to, q); f.hy = y = q * f.top + Math.sin(q * Math.PI) * 1.7; sy = 1.2; sx = .9; if (Math.hypot(G.pos.x - f.p.x, G.pos.z - f.p.z) < K.r + .6 && Math.abs(y - G.y) < 1.3) hurtMe(K.dmg, f.p); if (f.t < 0) { f.st = 'rest'; f.t = .9; f.cd = 3.2; } }
-  else if (f.st === 'toss') { f.t -= dt; tilt = Math.sin(f.t * 22) * .1; sy = 1 + .1 * Math.sin(f.t * 18); if (f.t < 0) { throwBad(f.p.clone().setY(1.2), G.pos, 7.5 * L.slow); f.cd = K.throws; f.st = 'go'; tone(500, 250, .12, 'square', .1); } }
+  else if (f.st === 'toss') { f.t -= dt; tilt = Math.sin(f.t * 22) * .1; sy = 1 + .1 * Math.sin(f.t * 18); if (f.t < 0) { throwBad(f.p.clone().setY(1.2), G.pos, 7.5 * L.slow, K.cube ? 2 : false); f.cd = K.throws; f.st = 'go'; tone(500, 250, .12, 'square', .1); } }
   else { f.t -= dt; sy = .92; if (f.t < 0) f.st = 'go'; }
   if (f.st !== 'hop' && f.hy > .02) { f.hy *= Math.exp(-7 * dt); y += f.hy; }
   f.p.addScaledVector(f.k, dt); f.k.multiplyScalar(Math.exp(-7 * dt));
@@ -226,7 +238,7 @@ function bossMove(f, dt, d, dist) {
   } else if (f.st === 'crank') {
     tilt = Math.sin(f.t * 30) * .05; sy = 1 + .05 * Math.sin(f.t * 40);
     if (f.t < 0) {
-      const from = f.p.clone().setY(1.3), sh = (q, v) => throwBad(from, V(f.p.x + Math.sin(q), 0, f.p.z + Math.cos(q)), v * sl, K.moves.includes('fan')); tone(300, 900, .3, 'sawtooth', .16);
+      const from = f.p.clone().setY(1.3), sh = (q, v) => throwBad(from, V(f.p.x + Math.sin(q), 0, f.p.z + Math.cos(q)), v * sl, K.cube ? 2 : K.moves.includes('fan')); tone(300, 900, .3, 'sawtooth', .16);
       if (f.move === 'fan') { const n = mad ? 7 : 5; for (let i = 0; i < n; i++) sh(face + (i - (n - 1) / 2) * .3, 7); }
       if (f.move === 'burst') { const n = mad ? 18 : 13; for (let i = 0; i < n; i++) sh(i / n * 6.283 + f.ph, 6); }
       if (f.move === 'rain') for (let i = 0; i < (mad ? 12 : 8); i++) gumball(G.pos.x + (i ? rnd(-8, 8) : 0), G.pos.z + (i ? rnd(-6, 6) : 0));
@@ -235,7 +247,7 @@ function bossMove(f, dt, d, dist) {
   } else if (f.st === 'aim') { face = f.da; sy = .85; sx = 1.1; tilt = Math.sin(f.t * 34) * .05; aimer.visible = true; aimer.position.x = f.p.x; aimer.position.z = f.p.z; aimer.rotation.y = f.da; aimer.material.opacity = .3 + .2 * Math.sin(f.t * 26); if (f.t < 0) { f.st = 'dash'; f.t = .62; aimer.visible = false; noise(.5, 700, .5); } }
   else if (f.st === 'dash') { face = f.da; f.p.addScaledVector(f.d, 24 * dt); smash(f.p, 1.6); tilt = Math.sin(f.t * 40) * .1; y = .2; if (dist < K.r + 1 && G.y < 2.2) hurtMe(K.dmg, f.p); if (f.t < 0) { f.st = 'rest'; f.t = 1; } }
   else if (f.st === 'crouch') { sy = .7 + .3 * Math.max(0, f.t - .6); sx = 1.18; f.mat.emissive.set(f.fl > 0 ? (f.K.boss ? '#5a4a48' : '#c0b8b0') : '#7a0f2a'); if (f.t < 0) { f.st = 'jump'; f.t = .85; f.a = f.p.clone(); f.to = G.pos.clone().setY(0); ring(f.to, 4.2, '#ff3d7f', .85).grow = false; } }
-  else if (f.st === 'jump') { const q = 1 - Math.max(0, f.t) / .85; f.p.lerpVectors(f.a, f.to, q); y = Math.sin(q * Math.PI) * 6; sy = 1.12; if (f.t < 0) { shake = .8; sfx.boom(); burst(f.p.clone().setY(.4), K.col, 40, 8, 1.3); if (dist < 3.2 && G.y < 1.4) hurtMe(K.dmg, f.p); shock(f.p); if (mad || S.place > 1) shock(f.p, .95); smash(f.p, 4.2); if (dist < 14) pop(G.pos.clone().setY(G.y + 2.8), 'Jump!'); f.st = 'rest'; f.t = 1.5; } }
+  else if (f.st === 'jump') { const q = 1 - Math.max(0, f.t) / .85; f.p.lerpVectors(f.a, f.to, q); y = Math.sin(q * Math.PI) * 6; sy = 1.12; if (f.t < 0) { shake = .8; sfx.boom(); burst(f.p.clone().setY(.4), K.col, 40, 8, 1.3); if (dist < 3.2 && G.y < 1.4) hurtMe(K.dmg, f.p); shock(f.p); if (mad || hard() > 1) shock(f.p, .95); smash(f.p, 4.2); if (dist < 14) pop(G.pos.clone().setY(G.y + 2.8), 'Jump!'); f.st = 'rest'; f.t = 1.5; } }
   else { sy = .9; tilt = Math.sin(f.ph * 9) * .05; if (f.t < 0) { f.st = 'go'; f.cd = mad ? 1 : 1.8; } }
   if (y < 1.5) smash(f.p, 1.5); block(f.p, 1.6); turn(f, face, dt); f.o.position.set(f.p.x, y, f.p.z); f.o.rotation.y = f.yaw; f.b.rotation.z = tilt; const g = Math.min(1, f.in * 1.6); f.b.scale.set(K.h * sx * g, K.h * sy * g, K.h * sx * g); f.sh.position.set(f.p.x, .03, f.p.z);
 }
@@ -301,27 +313,39 @@ function flow(dt) {
   if (S.state === 'gap') { if ((S.t -= dt) <= 0) nextWave(); return; }
   if (S.state === 'won') { if ((S.t -= dt) <= 0) finish(true); return; }
   if (S.state === 'shop') return;
-  if (S.state === 'go') { const n = world.parts[S.part + 1]; if (G.pos.x > n.x0 + 2.2) { world.gates[S.part].up = true; S.part++; A = {...n}; S.state = 'gap'; S.t = 1.5; say(n.name, S.part === world.parts.length - 1 ? 'This is it, General!' : `Part ${S.part + 1} of ${world.parts.length}`, 1.4); hud(); } return; }
+  if (S.state === 'go') { const n = world.parts[S.part + 1]; if (G.pos.x > n.x0 + 2.2) { world.gates[S.part].up = true; S.part++; A = {...n}; S.state = 'gap'; S.t = 1.5; say(n.name, S.part === world.parts.length - 1 ? 'This is it, General!' : 'Keep going!', 1.4); hud(); } return; }
   if (S.state === 'down') { if ((S.t -= dt) <= 0) { S.state = 'fight'; G.hp = MAX(); G.inv = 3; G.y = 0; G.air = 0; G.pos.set(clamp(G.pos.x, A.x0 + 3, A.x1 - 3), 0, 2); G.busy = 0; cur = null; play('idle', 0); ring(G.pos, 6, '#c6ff6b', .6); for (const f of foes) if (!f.K.boss) f.k.subVectors(f.p, G.pos).setY(0).normalize().multiplyScalar(16); say('Back in the fight!', S.lives === 1 ? 'Last life, General!' : `${S.lives} lives left`); hud(); } return; }
   const w = waveOf(S.wave); S.spawn -= dt;
   if (S.spawn <= 0 && foes.length < w.max) { if (S.left.length) { spawn(S.left.pop()); S.spawn = w.every / L.slow; hud(); } else if (w.boss && S.boss?.hp > 0) { spawn(pick(PLACES[S.place].help)); S.spawn = w.every; } }
   if (!w.boss && !S.left.length && !foes.length) { S.state = 'shop'; say('Block is clear!', 'Grab your greens'); sfx.get(); const q = partNow().store; drop(V(q[0], 0, q[1]), 'store', true); hud(); }
 }
-function won() { S.state = 'won'; bank.wins[S.place]++; bank.cash += 100; S.t = 3.4; for (const f of foes) if (!f.dead) { burst(f.p.clone().setY(1), f.K.col, 18); f.dead = true; } for (const b of bad) { b.t = 0; b.m.visible = b.sh.visible = false; } shake = 1.2; sfx.boom(); setTimeout(sfx.win, 500); smash(G.pos, 2.4); G.busy = 0; G.y = G.air = G.spin = 0; play('win'); G.busy = 3; show('boss', false); say(`${PLACES[S.place].name} is saved!`); if (S.place < 3 && (+store.get('grb-open') || 0) <= S.place) store.set('grb-open', S.place + 1); }
+function won() { S.state = 'won'; bank.wins[S.place]++; bank.cash += 100; S.t = 3.4; for (const f of foes) if (!f.dead) { burst(f.p.clone().setY(1), f.K.col, 18); f.dead = true; } for (const b of bad) { b.t = 0; b.m.visible = b.sh.visible = false; } shake = 1.2; sfx.boom(); setTimeout(sfx.win, 500); smash(G.pos, 2.4); G.busy = 0; G.y = G.air = G.spin = 0; play('win'); G.busy = 3; show('boss', false); say(`${PLACES[S.place].name} is saved!`); if (S.place < LAST && (+store.get('grb-open') || 0) <= S.place) store.set('grb-open', S.place + 1); bank.at = [(S.place + 1) % PLACES.length, 0]; if (world.babies.length) bank.babies = Math.max(bank.babies, S.babies); save(); }
 function lost() { if (S.lives > 1) { S.lives--; S.state = 'down'; S.t = 1.5; G.busy = 2; G.bl = 0; G.vel.set(0, 0, 0); sfx.lose(); shake = .7; burst(G.pos.clone().setY(G.y + 1), ['#7be04a', '#3f9c2c', '#ffe27a'], 30, 7); for (const b of bad) { b.t = 0; b.m.visible = b.sh.visible = false; } say('Ouch!', 'Shake it off, General', 1.3); hud(); return; } S.lives = 0; S.state = 'lost'; sfx.lose(); finish(false); }
 function finish(w) {
   keep(); S.live = false;
-  mode = 'over'; if (!w) music.pause(); const best = Math.max(S.score, +store.get('grb-best') || 0), p = PLACES[S.place], nx = PLACES[(S.place + 1) % 4]; store.set('grb-best', best); S.won = w;
-  $('end').querySelector('h2').textContent = w ? (S.place === 3 ? 'You saved Philadelphia!' : `${p.name} is saved!`) : 'The General needs a rest';
-  $('end').querySelector('p').textContent = `Score ${S.score.toLocaleString()}. Best ${best.toLocaleString()}. ` + (world.parts.length > 1 ? `Golden seeds: ${S.seeds}. Cash: $${bank.cash.toLocaleString()}. ` : '') + (w ? (S.place === 3 ? `But Process Chaos is coming back. Can you hold round ${S.round + 2}?` : `Next stop, ${nx.name}!`) : `Eat your vegetables and get back to ${S.wave >= bossAt() ? 'the boss' : waveName(S.wave)}.`);
+  mode = 'over'; if (!w) music.pause(); const best = Math.max(S.score, +store.get('grb-best') || 0), p = PLACES[S.place], nx = PLACES[(S.place + 1) % PLACES.length]; store.set('grb-best', best); S.won = w;
+  $('end').querySelector('h2').textContent = w ? (S.place === 3 ? 'You saved Philadelphia!' : S.place === LAST ? 'The gardens are safe!' : `${p.name} is saved!`) : 'The General needs a rest';
+  $('end').querySelector('p').textContent = `Score ${S.score.toLocaleString()}. Best ${best.toLocaleString()}. ` + (world.parts.length > 1 ? `Golden seeds: ${S.seeds}. Cash: $${bank.cash.toLocaleString()}. ` : '') + (w ? (S.place === LAST ? `You freed ${S.babies} of ${world.babies.length} baby broccoli. Process Chaos is coming back to Philly. Can you hold round ${S.round + 2}?` : `Next stop, ${nx.name}!`) : `Eat your vegetables and get back to ${S.wave >= bossAt() ? 'the boss' : waveName(S.wave).toLowerCase()}.`);
   $('again').textContent = w ? `Go to ${nx.name}` : 'Try again'; show('end', true); show('hud', false); if (!w) play('idle');
 }
 
 /* ---------- loop ---------- */
 let last = 0, tl = 0, slow = 0; const look = V(0, 1.6, -3), eye = V(0, 8, 13);
+// baby broccoli: run into a cage to open it, then they follow you in a line
+const babes = [], trail = [];
+function setBabies(from) { while (babes.length < world.babies.length) { const o = baby(), c = cage(), g = spark('#b8ff7a', 4.4, .35); o.scale.setScalar(1.25); g.position.y = 1; scene.add(o, c, g); babes.push({o, c, g, p: V()}); } trail.length = 0; S.babies = 0; babes.forEach((b, i) => { const q = world.babies[i]; b.on = !!q && q[0] > from - 4; b.free = 0; b.o.visible = b.c.visible = b.g.visible = false; if (q) b.p.set(q[0], 0, q[1]); }); }
+function stepBabies(dt) {
+  if (!world.babies.length) return; const T0 = clock += dt; let l = trail[0]; if (!l || Math.hypot(l.x - G.pos.x, l.z - G.pos.z) > .3) { trail.unshift(G.pos.clone().setY(0)); if (trail.length > 90) trail.pop(); }
+  for (const b of babes) if (b.on) { const near = Math.abs(b.p.x - G.pos.x) < 34;
+    if (!b.free) { b.o.visible = b.c.visible = b.g.visible = near; if (!near) continue; b.c.position.copy(b.p); b.g.position.set(b.p.x, 1.1, b.p.z); b.o.position.set(b.p.x, .3 + Math.abs(Math.sin(T0 * 5 + b.p.x)) * .22, b.p.z); b.o.rotation.y = Math.sin(T0 * 3 + b.p.x) * .5;
+      if (mode === 'play' && Math.hypot(G.pos.x - b.p.x, G.pos.z - b.p.z) < 1.75) { b.free = ++S.babies; b.up = 1; b.c.visible = b.g.visible = false; burst(b.p.clone().setY(1.2), ['#ff3d5f', '#ffffff', '#7a4fd0'], 26, 7, 1.1); ring(b.p, 2.6, '#c6ff6b', .5); pop(b.p.clone().setY(2.4), pick(['Thank you!', 'Hooray!', 'Free!', 'Go General!'])); sfx.get(); G.hp = Math.min(MAX(), G.hp + 15); bank.cash += 5; hud(); } continue; }
+    b.o.visible = true; b.up = Math.max(0, b.up - dt * 1.4); const q = trail[Math.min(trail.length - 1, 2 + b.free * 3)] || G.pos, dx = q.x - b.p.x, dz = q.z - b.p.z, d = Math.hypot(dx, dz), won = S.state === 'won'; if (d > .15 && !won) { const v = Math.min(d, (4 + d * 2.4) * dt); b.p.x += dx / d * v; b.p.z += dz / d * v; b.o.rotation.y = Math.atan2(dx, dz); } else b.o.rotation.y += (0 - b.o.rotation.y) * Math.min(1, dt * 4);
+    b.o.position.set(b.p.x, Math.abs(Math.sin(T0 * (won ? 8 : 11) + b.free)) * (won ? .9 : d > .15 ? .22 : .06) + Math.sin(b.up * Math.PI) * 1.5, b.p.z); }
+}
+let clock = 0;
 function step(dt) {
   if (mode === 'play') { if (S.state !== 'won') stepMe(dt); else { G.yaw += (0 - G.yaw) * Math.min(1, dt * 5); } if (mode === 'play') { hazards(dt); for (const f of foes) if (!f.dead) stepFoe(f, dt); for (let i = foes.length; i--;) if (foes[i].dead) { foes[i].dead = false; kill(foes[i]); foes.splice(i, 1); if (S.state === 'fight') hud(); } flow(dt); } }
-  if (mode !== 'pause') { pose(dt); stepFx(dt); world.tick?.(dt, eye.x); }
+  if (mode !== 'pause') { pose(dt); stepFx(dt); stepBabies(dt); world.tick?.(dt, eye.x); }
 }
 function camera(dt) {
   const tall = innerWidth < innerHeight; let a, b;
@@ -352,9 +376,9 @@ addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('con
 let was = 'play'; function pause(on) { $('now').textContent = SONGS[song] || ''; if (on && mode === 'play') { was = mode; mode = 'pause'; music.pause(); show('paus', true); for (const k in keys) keys[k] = false; inp.fire = false; endStick(); } else if (!on && mode === 'pause') { mode = was; show('paus', false); audioOn(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); pause(true); music.pause(); } });
 $('bp').onclick = () => pause(true); $('res').onclick = () => pause(false); $('quit').onclick = toTitle; $('gar').onclick = openShop; $('shx').onclick = () => { show('shop', false); drawMap(); }; $('bm').onclick = () => setMute(!muted); for (const [id, k] of [['p1', 'little'], ['p2', 'big']]) $(id).onclick = () => { bank.lv = k; save(); drawMap(); }; $('home').onclick = toTitle; $('skip').onclick = nextSong;
-$('again').onclick = () => S.won ? start(lv, 0, (S.place + 1) % 4, {place: -1, round: S.round + (S.place === 3 ? 1 : 0), score: S.score, sun: S.sun, seeds: S.seeds}) : start(lv, S.wave, S.place, {place: S.place, round: S.round, score: Math.round(S.score * .5), seeds: S.seeds});
+$('again').onclick = () => S.won ? start(lv, 0, (S.place + 1) % PLACES.length, {place: -1, round: S.round + (S.place === LAST ? 1 : 0), score: S.score, sun: S.sun, seeds: S.seeds}) : start(lv, S.wave, S.place, {place: S.place, round: S.round, score: Math.round(S.score * .5), seeds: S.seeds});
 let ans = 0; $('gu').onclick = () => { const a = rnd(6, 9) | 0, b = rnd(6, 9) | 0; ans = a * b; $('gq').textContent = `${a} times ${b}`; $('ga').value = ''; show('g1', true); show('g2', false); show('gate', true); };
 $('gk').onclick = () => { if (+$('ga').value === ans) { show('g1', false); show('g2', true); } else $('gu').onclick(); }; $('ga').onkeydown = e => { if (e.key === 'Enter') $('gk').onclick(); }; $('gb').onclick = $('gc').onclick = () => show('gate', false);
 setMute(muted);
-window.grb = {bank, get A() { return A; }, get world() { return world; }, seeds, floorAt, smash, hurtMe, jump, setWorld, toPlace, PLACES, music, S, G, foes, inp, keys, picks, step, start, nextWave, hurtFoe, sunBlast, grenade, renderer, get mode() { return mode; }};
+window.grb = {bank, babes, spawn, get cam() { return cam; },  get A() { return A; }, get world() { return world; }, seeds, floorAt, smash, hurtMe, jump, setWorld, toPlace, PLACES, music, S, G, foes, inp, keys, picks, step, start, nextWave, hurtFoe, sunBlast, grenade, renderer, get mode() { return mode; }};
 boot().catch(e => { console.error(e); $('lt').textContent = 'Something did not load. Check your internet and open the page again.'; });

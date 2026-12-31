@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Rise of the Legends</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="A 3D touch-screen action game for kids. You play General Rich Broccoli with a sun-powered broccoli blaster and defend North Philly, West Philly, South Philly and Center City from candy and junk food monsters, with a boss in each and rounds that keep getting harder. Jump, stomp and blast, big thumb controls, works on tablet, phone and keyboard. Also known as the General Broccoli game, wave shooter, arcade brawler.">
-<meta name="description" content="Free 3D browser game. Help General Rich Broccoli save North, West, South Philly and Center City from Process Chaos.">
+<meta name="claude:search" content="A 3D touch-screen action game for kids. You play General Rich Broccoli with a sun-powered broccoli blaster and defend North Philly, West Philly, South Philly, Center City and the Broccoli Gardens from candy and junk food monsters, with a boss in each and rounds that keep getting harder. Jump, stomp and blast, big thumb controls, works on tablet, phone and keyboard. Also known as the General Broccoli game, wave shooter, arcade brawler.">
+<meta name="description" content="Free 3D browser game. Help General Rich Broccoli save Philly and the Broccoli Gardens from Process Chaos and the Sugar Mafia.">
 <meta property="og:title" content="The Great Food Fight: Rise of the Legends"><meta property="og:description" content="Free 3D game from Jungle Star Kids. Play on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/poster.jpg"><meta property="og:url" content="https://junglestar.net/arcade/general-broccoli/"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -69,11 +69,18 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 @media(max-height:480px){#map .go{padding:6px 12px;font-size:17px}.lv{margin-top:5px}.lv button{height:38px}#who{margin-bottom:8px}#who button{padding:6px 14px}}
 #title{justify-content:flex-start!important;gap:4px}#who{margin:16px 0 0;width:min(560px,100%)}#title p{margin:14px 0 12px}
 @media(max-width:520px){.lv{flex-wrap:wrap}.lv span{flex:0 0 100%;font-size:14px}.lv button{flex:1;width:auto}#who{gap:6px}#who button{padding:8px 10px;font-size:15px}#who #gar{margin-left:0}#who small{font-size:12px}#who #gar b,#who b{font-size:14px}#map>*{min-width:0}}
+#menu{width:min(620px,100%)}#pl{display:block;width:100%;margin-bottom:12px;font-size:26px;text-align:center;touch-action:manipulation}#menu #pl{padding:12px 20px}
+#map .nw{grid-column:1/-1;border-color:var(--y)}.ph{display:flex;align-items:baseline;gap:8px;padding:0 3px 6px;font:17px Bungee,Impact,sans-serif}.ph b{font-weight:400;white-space:nowrap}.ph small{margin-left:auto;font:800 13px Nunito,sans-serif!important;color:#d9ccef!important;text-align:right}.ph i{font:900 13px Nunito,sans-serif;background:var(--y);color:#2a1400;border-radius:7px;padding:1px 8px}
+.lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lvs button{height:46px;border-radius:11px;background:var(--g);color:#0c2408;font-size:20px;touch-action:manipulation}.lvs .bs{background:var(--p);color:#2b0018}.lvs button:disabled{background:#fff2;color:#fff8}.lvs button:active:not(:disabled){transform:translateY(3px)}
+@media(max-width:620px){#map{grid-template-columns:1fr;gap:7px}.pc{padding:6px 8px}.lvs button{height:44px}.ph{padding-bottom:4px;font-size:15px}#menu #pl{font-size:22px;padding:9px;margin-bottom:9px}}
+#stats p{display:inline-flex;align-items:center;gap:5px;margin:5px 12px 0 0;vertical-align:middle}#stats #sc{display:block;margin-right:0}#stats p[hidden]{display:none}#boss span{background:#24113fb8;border-radius:8px;padding:1px 10px}#stats{background:#24113fb8;border-radius:16px;padding:7px 9px 8px;margin:-7px 0 0 -7px;width:min(270px,40vw)}
+@media(max-width:620px),(max-height:480px){#title p{display:none}#title{gap:10px;padding-top:12px;padding-bottom:12px;justify-content:flex-start}#who{margin:8px 0 2px;flex-wrap:nowrap}#who button{min-width:0}h1 small{display:none}#stats p{margin:4px 9px 0 0;font-size:15px}}
+@media(max-height:480px){#menu #pl{font-size:20px;padding:7px;margin-bottom:8px}#menu{width:min(620px,74vw)}.pc{padding:5px 7px}.lvs button{height:40px}}
 </style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="hud" hidden>
 <div id="hurt"></div>
-<div id="stats"><div id="hp"><i></i></div><p id="sc">0</p><p id="lf" aria-label="Lives"></p><p id="csh" aria-label="Cash">$0</p><p id="sdw"><b></b><span id="sd">0</span></p></div>
+<div id="stats"><div id="hp"><i></i></div><p id="sc">0</p><p id="lf" aria-label="Lives"></p><p id="csh" aria-label="Cash">$0</p><p id="sdw"><b></b><span id="sd">0</span></p><p id="bbw" aria-label="Baby broccoli saved" hidden><svg width="22" height="24" viewBox="0 0 22 24"><path d="M8 12h6l1 11H7z" fill="#b9e07a"/><g fill="#4fb846"><circle cx="5" cy="10" r="4.6"/><circle cx="17" cy="10" r="4.6"/><circle cx="11" cy="6" r="5.4"/><circle cx="11" cy="11" r="4.6"/></g></svg> <span id="bbn"></span></p></div>
 <div id="go" hidden>GO<svg width="54" height="44" viewBox="0 0 54 44"><path d="M2 14h26V2l24 20-24 20V30H2z" fill="#ffd23f" stroke="#3b0d4d" stroke-width="3"/></svg></div>
 <div id="kys" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
 <div id="wv"><span></span><small></small></div>
@@ -89,13 +96,13 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 <section id="title" class="scr" hidden>
 <div><h1><small>The Great Food Fight</small>Rise of the Legends</h1>
 <div class="mrow" id="who"><button id="p1"><b>Little kid</b><small>He shoots by himself</small></button><button id="p2"><b>Big kid</b><small>You hold the blaster</small></button><button id="gar"><b>The Garage</b><small id="gcs"></small></button></div>
-<p>You are General Rich Broccoli. Process Chaos sent the candy monsters to Philly. Pick a neighborhood and save it!</p>
+<p>You are General Rich Broccoli. Process Chaos sent the candy monsters to Philly. Pick a level and save the city!</p>
 </div>
-<div id="menu"><div id="map"></div></div>
+<div id="menu"><button class="b g" id="pl"><span id="pn"></span><small id="pw"></small></button><div id="map"></div></div>
 </section>
-<section id="shop" class="scr" hidden><div class="shh"><h2>The Garage</h2><b id="shc"></b><button class="b k" id="shx">Back</button></div><p>Earn cash by beating monsters. Play any neighborhood again to earn more.</p><div id="shg"></div></section>
+<section id="shop" class="scr" hidden><div class="shh"><h2>The Garage</h2><b id="shc"></b><button class="b k" id="shx">Back</button></div><p>Earn cash by beating monsters. Play any level again to earn more.</p><div id="shg"></div></section>
 <section id="end" class="scr mid" hidden><h2></h2><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Main menu</button><button class="b k" id="gu">For grown-ups</button></div></section>
-<section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big green button to shoot. Tap the blue button or double tap the street to jump, and tap again in the air for a double jump. Stand on boxes and cars. Land on a monster to stomp it. 25 golden seeds gives you an extra life. Keyboard: arrows or W A S D to run, Space to shoot, Shift to jump, G for a grenade, F for the Sun Blast.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
+<section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big green button to shoot. Tap the blue button or double tap the street to jump, and tap again in the air for a double jump. Stand on boxes and cars. Land on a monster to stomp it. 25 golden seeds gives you an extra life. In the gardens, run into a cage to free a baby broccoli. Keyboard: arrows or W A S D to run, Space to shoot, Shift to jump, G for a grenade, F for the Sun Blast.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
 <section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>
 <section id="load" class="scr mid"><h2>Loading</h2><p id="lt">Waking up the General</p><div><i></i></div></section>
