@@ -57,6 +57,7 @@ h1{margin:0;font-size:clamp(30px,6.2vmin + 1vw,66px);line-height:.98;max-width:1
 kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:1px 9px;border-radius:7px;background:#fff;color:#24113f;border:2px solid #24113f;border-bottom-width:4px;font:900 15px/1.35 Nunito,sans-serif;white-space:nowrap}.kb kbd{display:block}.kb #st{display:none}
 #kys{display:none}.kb #kys{display:grid;grid-template-columns:repeat(3,42px);gap:6px;position:absolute;left:26px;bottom:28px;opacity:.85}#kys kbd{position:static;transform:none;text-align:center;font-size:19px;padding:5px 0}#kys kbd:first-child{grid-column:2}#kys kbd:nth-child(2){grid-column:1}
 @media(max-width:620px){#go{font-size:34px;right:14px}}
+#more{display:flex;gap:10px;flex-wrap:wrap}.mg{padding:11px 16px;border-radius:12px;background:var(--y);color:#2a1400;font:16px Bungee,Impact,sans-serif;text-decoration:none;box-shadow:0 4px 0 #a86a00}
 </style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="hud" hidden>
@@ -78,9 +79,9 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 <div><h1><small>The Great Food Fight</small>Rise of the Legends</h1>
 <p>You are General Rich Broccoli. Process Chaos sent the candy monsters to Philly. Protect every block, grab your greens and blast them back!</p>
 <div class="row"><button class="b g" id="p1">Little kid<small>He shoots by himself</small></button><button class="b" id="p2">Big kid<small>You hold the blaster</small></button></div></div>
-<div id="map"></div>
+<div><div id="more"></div><div id="map"></div></div>
 </section>
-<section id="end" class="scr mid" hidden><h2></h2><p></p><div id="new" hidden><b>New arcade game unlocked</b><span id="nt"></span><a id="nl" class="b g">Play it now</a></div><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Pick a neighborhood</button><button class="b k" id="gu">For grown-ups</button></div></section>
+<section id="end" class="scr mid" hidden><h2></h2><p></p><div id="new" hidden><b>New arcade game unlocked</b><span id="nt"></span><a id="nl" rel="noopener" class="b g">Play it now</a></div><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Pick a neighborhood</button><button class="b k" id="gu">For grown-ups</button></div></section>
 <section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big green button to shoot. Tap the blue button or double tap the street to jump, and tap again in the air for a double jump. Stand on boxes and cars. Land on a monster to stomp it. 25 golden seeds gives you an extra life. Keyboard: arrows or W A S D to run, Space to shoot, Shift to jump, G for a grenade, F for the Sun Blast.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
 <section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>

@@ -1,5 +1,6 @@
 // North Philly, parts 2 to 5: the Avenue, the Rec Center, Factory Row and the Big Lot.
 import * as T from 'three';
+import {kit} from './kit.js';
 export const NORTH = [
   {name: 'The Block', x0: -18.5, x1: 18.5, z0: -8.3, z1: 7, store: [-13, -7.2]},
   {name: 'The Avenue', x0: 30, x1: 65, z0: -8.3, z1: 7, store: [58, -6.6]},
@@ -14,10 +15,7 @@ export const SEEDS = (() => { const s = [], arc = (x, z, n, dx, h) => { for (let
 
 export function northMore(w) {
   const {add, box, cyl, ball, M, flat, row, tree, canvas, text, brick, win, crate, car, scene, glow, solid} = w, tickers = [];
-  const lamp = x => { cyl(M.iron, .07, .1, 5.2, x, 0, -6); box(M.iron, .1, .1, 1.1, x, 5.1, -5.5); const s = new T.Sprite(new T.SpriteMaterial({map: glow, color: '#ffc56b', blending: T.AdditiveBlending, depthWrite: false, fog: false})); s.position.set(x, 5, -5); s.scale.setScalar(3.4); scene.add(s); };
-  const front = (x, name, wallc, sign, ink, sell, up) => { const m = new T.MeshLambertMaterial({map: canvas(512, 768, (g, W, H) => { brick(g, W, H, wallc, '#1a0508'); for (const a of [50, 200, 350]) { win(g, a, 50, 106, 130, Math.sin(a + x) > -.2, '#ffe9cf'); win(g, a, 240, 106, 130, Math.sin(a * 2 + x) > 0, '#ffe9cf'); } g.fillStyle = sign; g.fillRect(8, 420, W - 16, 92); g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(14, 426, W - 28, 80); text(g, name, W / 2, 484, 52, ink, 460); g.fillStyle = '#ffe3a0'; g.fillRect(28, 548, 270, 170); g.strokeStyle = sign; g.lineWidth = 10; g.strokeRect(28, 548, 270, 170); g.fillStyle = sign; g.fillRect(340, 548, 130, 220); g.fillStyle = '#ffe9b8'; g.fillRect(360, 574, 90, 110); text(g, sell, 163, 646, 36, '#7a1f2a', 240); })});
-    add(new T.PlaneGeometry(6, 9), m, x, 4.5, -10.2); box(M.side, 5.98, 8.96, 6, x, 0, -13.25); box(flat(sign), 6.1, .5, .8, x, 8.8, -10.1); const aw = flat(sign); for (let i = 0; i < 8; i++) { const a = new T.BoxGeometry(.75, .08, 1.5); a.rotateX(.42); add(a, i % 2 ? M.white : aw, x - 2.62 + i * .75, 2.95, -9.5); } if (up) up(x); };
-  const cart = (x, z) => { box(M.wood, 2.6, .9, 1, x, 0, z - 1); for (let i = 0; i < 12; i++) ball([M.orange, M.leaf2, M.red, M.yellow][i % 4], .16, x - 1 + (i % 6) * .4, .98, z - 1.2 + (i / 6 | 0) * .35); for (const a of [-1.2, 1.2]) box(M.wood, .1, 2.4, .1, x + a, 0, z - 1.4); for (let i = 0; i < 6; i++) box(i % 2 ? M.white : M.leaf, .5, .1, 1.3, x - 1.25 + i * .5, 2.4, z - 1.1); solid.push([x - .8, z - 1.1, .75], [x + .8, z - 1.1, .75]); };
+  const {lamp, front, cart} = kit(w);
 
   // ---- the Avenue ----
   const tooth = x => { const s = new T.CylinderGeometry(.22, .22, 1.5, 10); add(s, M.white, x + 2.6, 3.9, -9.6); for (let i = 0; i < 3; i++) box(i % 2 ? flat('#2b5fc0') : M.red, .46, .2, .46, x + 2.6, 3.35 + i * .42, -9.6); };
@@ -35,7 +33,7 @@ export function northMore(w) {
   // ---- Factory Row ----
   add(new T.PlaneGeometry(34, 11), new T.MeshLambertMaterial({map: canvas(1536, 512, (g, W, H) => { brick(g, W, H, '#6f3f3f', '#120408'); for (let i = 0; i < 12; i++) for (const y of [70, 210]) { g.fillStyle = '#2a1a2a'; g.fillRect(40 + i * 124, y, 92, 104); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { g.fillStyle = (i * 7 + a * 3 + b * 5 + y) % 4 ? '#5a6f8a' : '#ffb84a'; g.fillRect(44 + i * 124 + a * 29, y + 4 + b * 33, 25, 29); } } g.fillStyle = '#ff5fa8'; g.fillRect(480, 330, 580, 74); text(g, 'SUGAR WORKS', 770, 386, 58, '#2b0018', 540); for (const x of [90, 330, 1130, 1370]) { g.fillStyle = '#3a4a5a'; g.fillRect(x, 340, 150, 172); g.strokeStyle = '#222b36'; g.lineWidth = 4; for (let y = 356; y < 512; y += 18) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 150, y); g.stroke(); } } })}), 125.5, 5.5, -10.4); box(M.side, 33.9, 10.9, 8, 125.5, 0, -14.5);
   for (let i = 0; i < 6; i++) { const r = new T.CylinderGeometry(0, 3.3, 2.2, 4, 1); r.rotateY(Math.PI / 4); add(r, M.steel, 111.5 + i * 5.6, 12, -14); } const puffs = []; for (const x of [115, 134]) { cyl(flat('#a5583f'), .8, 1.15, 9, x, 10.5, -15, 14); box(M.white, 1.9, .5, 1.9, x, 17, -15); for (let i = 0; i < 4; i++) { const s = new T.Sprite(new T.SpriteMaterial({map: glow, color: '#ffc0e6', transparent: true, opacity: .4, depthWrite: false, fog: false})); s.position.set(x, 20, -15); scene.add(s); puffs.push([s, x, i / 4]); } } tickers.push(dt => { for (const p of puffs) { p[2] = (p[2] + dt * .13) % 1; p[0].position.set(p[1] + p[2] * 4, 19.5 + p[2] * 8, -15); p[0].scale.setScalar(2.5 + p[2] * 7); p[0].material.opacity = .45 * (1 - p[2]); } });
-  for (const x of [109, 124, 141]) lamp(x); cart(138, -6.6); for (const x of [112, 121.5, 133]) { cyl(M.steel, .5, .5, 1.3, x, 0, -8.9, 12); cyl(M.yellow, .52, .52, .16, x, .6, -8.9, 12); }
+  for (const x of [109, 142]) lamp(x); cart(138, -6.6); for (const x of [112, 121.5, 133]) { cyl(M.steel, .5, .5, 1.3, x, 0, -8.9, 12); cyl(M.yellow, .52, .52, .16, x, .6, -8.9, 12); }
   car(116.2, -3.6, '#e9e3d6', 'truck'); car(131.8, -3.8, '#4a9a5a'); for (const [x, z, y] of [[112.4, -3.6, 0], [123.8, 3.8, 0], [125, 3.8, 0], [126.2, 3.8, 0], [125, 3.8, 1.1], [137, 4, 0]]) crate(x, z, y);
 
   // ---- the Big Lot: room to run ----

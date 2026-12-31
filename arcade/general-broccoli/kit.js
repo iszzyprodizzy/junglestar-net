@@ -1,0 +1,19 @@
+// Pieces every neighborhood shares: street lamps, storefronts, greens carts, big buildings and golden seeds.
+import * as T from 'three';
+export const parts = (...n) => [[-18.5, 18.5, -8.3, 7, -13, -7.2], [30, 65, -8.3, 7, 58, -6.6], [69, 104, -8.3, 7, 99, -6.6], [108, 143, -8.3, 7, 138, -6.6], [147, 195, -15, 11, 171, 0]].map((a, i) => ({name: n[i], x0: a[0], x1: a[1], z0: a[2], z1: a[3], store: [a[4], a[5]]}));
+export const arcs = list => list.flatMap(([x, z, n, dx, h]) => Array.from({length: n}, (_, i) => [x + i * dx, z, .9 + Math.sin(i / (n - 1) * Math.PI) * h]));
+export function kit(w) {
+  const {add, box, cyl, ball, M, flat, canvas, text, brick, win, scene, glow, solid} = w;
+  const shine = (x, y, z, s, c = '#ffc56b') => { const q = new T.Sprite(new T.SpriteMaterial({map: glow, color: c, blending: T.AdditiveBlending, depthWrite: false, fog: false})); q.position.set(x, y, z); q.scale.setScalar(s); scene.add(q); return q; };
+  const lamp = x => { cyl(M.iron, .07, .1, 5.2, x, 0, -6); box(M.iron, .1, .1, 1.1, x, 5.1, -5.5); shine(x, 5, -5, 3.4); };
+  const front = (x, name, wallc, sign, ink, sell, up) => { const m = new T.MeshLambertMaterial({map: canvas(512, 768, (g, W, H) => { brick(g, W, H, wallc, '#1a0508'); for (const a of [50, 200, 350]) { win(g, a, 50, 106, 130, Math.sin(a + x) > -.2, '#ffe9cf'); win(g, a, 240, 106, 130, Math.sin(a * 2 + x) > 0, '#ffe9cf'); } g.fillStyle = sign; g.fillRect(8, 420, W - 16, 92); g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(14, 426, W - 28, 80); text(g, name, W / 2, 484, 52, ink, 460); g.fillStyle = '#ffe3a0'; g.fillRect(28, 548, 270, 170); g.strokeStyle = sign; g.lineWidth = 10; g.strokeRect(28, 548, 270, 170); g.fillStyle = sign; g.fillRect(340, 548, 130, 220); g.fillStyle = '#ffe9b8'; g.fillRect(360, 574, 90, 110); text(g, sell, 163, 646, 36, '#7a1f2a', 240); })});
+    add(new T.PlaneGeometry(6, 9), m, x, 4.5, -10.2); box(M.side, 5.98, 8.96, 6, x, 0, -13.25); box(flat(sign), 6.1, .5, .8, x, 8.8, -10.1); const aw = flat(sign); for (let i = 0; i < 8; i++) { const a = new T.BoxGeometry(.75, .08, 1.5); a.rotateX(.42); add(a, i % 2 ? M.white : aw, x - 2.62 + i * .75, 2.95, -9.5); } if (up) up(x); };
+  const cart = (x, z) => { box(M.wood, 2.6, .9, 1, x, 0, z - 1); for (let i = 0; i < 12; i++) ball([M.orange, M.leaf2, M.red, M.yellow][i % 4], .16, x - 1 + (i % 6) * .4, .98, z - 1.2 + (i / 6 | 0) * .35); for (const a of [-1.2, 1.2]) box(M.wood, .1, 2.4, .1, x + a, 0, z - 1.4); for (let i = 0; i < 6; i++) box(i % 2 ? M.white : M.leaf, .5, .1, 1.3, x - 1.25 + i * .5, 2.4, z - 1.1); solid.push([x - .8, z - 1.1, .75], [x + .8, z - 1.1, .75]); };
+  // a big flat building front, painted by f(g, width, height)
+  const hall = (x, z, wide, h, f, deep = 6, side = M.side) => { add(new T.PlaneGeometry(wide, h), new T.MeshLambertMaterial({map: canvas(1024, Math.round(1024 * h / wide), f)}), x, h / 2, z); box(side, wide - .1, h - .1, deep, x, 0, z - deep / 2 - .06); };
+  const floor = (x, z, wide, d, f, y = .02) => { const m = new T.Mesh(new T.PlaneGeometry(wide, d), new T.MeshLambertMaterial({map: canvas(1024, Math.round(1024 * d / wide), f)})); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); };
+  const speckle = (g, W, H, base, cs, n = 7000) => { g.fillStyle = base; g.fillRect(0, 0, W, H); for (let i = 0; i < n; i++) { g.fillStyle = cs[i % cs.length]; g.fillRect(Math.random() * W, Math.random() * H, 4, 3); } };
+  const rail = (z = -16.4) => { for (let x = 147; x <= 197; x += 2) box(M.white, .14, 1.2, .1, x, 0, z); box(M.white, 50, .12, .08, 172, .8, z); };
+  const bulbs = (x0, x1, y, z, gap = 2) => { let i = 0; for (let x = x0; x <= x1; x += gap) shine(x, y - Math.abs(Math.sin((x - x0) * .26)) * .9, z, 1.5, ['#ffd23f', '#ff5f8a', '#5ac8ff', '#8ee04a'][i++ % 4]); };
+  return {shine, lamp, front, cart, hall, floor, speckle, rail, bulbs};
+}
