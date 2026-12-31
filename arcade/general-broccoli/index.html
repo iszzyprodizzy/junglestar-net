@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;
 #wv{background:#24113fb8;padding:5px 18px;border-radius:14px;position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;font-family:Bungee,Impact,sans-serif;font-size:18px;text-shadow:0 2px 0 #0009;white-space:nowrap}
 #wv small{display:block;font:900 15px Nunito,sans-serif;color:var(--y)}
 #boss{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(460px,62vw);text-align:center;font-family:Bungee,Impact,sans-serif;font-size:15px;text-shadow:0 2px 0 #0009}#boss div{height:16px;border:3px solid #fff;border-radius:9px;background:#0008;overflow:hidden}#boss i{display:block;height:100%;background:var(--p)}
-#bp{right:12px;top:10px;width:50px;height:50px;background:#0007}#bm{right:70px;top:10px;width:50px;height:50px;background:#0007}
+#bp{right:12px;top:10px;width:50px;height:50px;background:#0007}#bm{right:70px;top:10px;width:50px;height:50px;background:#0007}#bx{right:128px;top:10px;width:50px;height:50px;background:#0007}#sng{position:absolute;right:12px;top:66px;max-width:min(260px,58vw);padding:7px 12px;border-radius:10px;background:#000a;color:#fff;font:800 14px/1.2 Nunito,sans-serif;text-align:right;opacity:0;transition:opacity .3s;pointer-events:none}
 #bf{right:26px;bottom:26px;width:124px;height:124px;background:radial-gradient(circle at 40% 32%,#c9ff7a,#4fae22 62%,#2f7d14);border:5px solid #eaffd0!important;box-shadow:0 6px 0 #1c4a0c}
 #bg{right:164px;bottom:22px;width:86px;height:86px;background:#2d6e1c;border:4px solid #eaffd0!important;box-shadow:0 5px 0 #143a0a}
 #bb{right:136px;bottom:124px;width:96px;height:96px;background:conic-gradient(var(--y) calc(var(--s,0)*1%),#0009 0);box-shadow:0 5px 0 #0006}#bb span{width:74px;height:74px;border-radius:50%;background:#7a3b00;display:grid;place-items:center}
@@ -90,6 +90,7 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 <div id="boss" hidden><span id="bn"></span><div><i></i></div></div>
 <div id="arr" hidden></div><div id="msg"></div><div id="st"><i></i></div>
 <button id="bm" aria-label="Sound"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9z"/><path id="wav" d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<button id="bx" aria-label="Next song"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 4l11 8-11 8zM17 4h3.5v16H17z"/></svg></button><div id="sng" role="status"></div>
 <button id="bp" aria-label="Pause"><svg width="24" height="24" fill="#fff"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <button id="bb" aria-label="Sun Blast"><span><svg width="50" height="50" viewBox="0 0 50 50" fill="#ffe27a"><circle cx="25" cy="25" r="11"/><path d="M25 1l4 10h-8zM25 49l4-10h-8zM1 25l10-4v8zM49 25l-10-4v8zM8 8l10 4-6 6zM42 42l-10-4 6-6zM42 8l-4 10-6-6zM8 42l4-10 6 6z"/></svg></span><kbd>F</kbd></button>
 <button id="bj" aria-label="Jump"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 27l14-14 14 14M11 42l14-14 14 14"/></svg><kbd>SHIFT</kbd></button>

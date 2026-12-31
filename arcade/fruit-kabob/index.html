@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;
 [hidden]{display:none!important}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;color:#fff}
-#bp{right:12px;top:10px;width:50px;height:50px;background:#0007}#bm{right:70px;top:10px;width:50px;height:50px;background:#0007}
+#bp{right:12px;top:10px;width:50px;height:50px;background:#0007}#bm{right:70px;top:10px;width:50px;height:50px;background:#0007}#bx{right:128px;top:10px;width:50px;height:50px;background:#0007}#sng{position:absolute;right:12px;top:66px;max-width:min(260px,58vw);padding:7px 12px;border-radius:10px;background:#000a;color:#fff;font:800 14px/1.2 Nunito,sans-serif;text-align:right;opacity:0;transition:opacity .3s;pointer-events:none}
 #bg{right:164px;bottom:22px;width:86px;height:86px;border:4px solid #fff!important;box-shadow:0 5px 0 #0008}.ginger{background:radial-gradient(circle at 40% 32%,#ffd98a,#ff8a1f 62%,#b8420a)!important}.garlic{background:radial-gradient(circle at 40% 32%,#e8f6ff,#4fa6f0 62%,#2450a8)!important}#bb.on span{background:#ff9d00}@keyframes pu{to{transform:scale(1.12)}}
 #hud button.dn{transform:scale(.92)}#hud button.off{opacity:.4}
 
@@ -62,6 +62,7 @@ h1{color:#fff;text-shadow:0 4px 0 #0f5a34,0 0 24px #0f3a2a}
 <div id="card"></div>
 <button class="hk" id="h1b" data-k="cup" aria-label="Use a cup"><img alt=""></button><button class="hk" id="h2b" data-k="stick" aria-label="Use a stick"><img alt=""></button><button class="hk" id="h3b" data-k="plate" aria-label="Use a plate"><img alt=""></button>
 <button id="bm" aria-label="Sound"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9z"/><path id="wav" d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<button id="bx" aria-label="Next song"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 4l11 8-11 8zM17 4h3.5v16H17z"/></svg></button><div id="sng" role="status"></div>
 <button id="bp" aria-label="Pause"><svg width="24" height="24" fill="#fff"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <button id="bs" hidden>Serve it!</button>
 </div>
