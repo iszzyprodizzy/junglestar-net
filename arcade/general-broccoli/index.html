@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Rise of the Legends</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="A 3D touch-screen action game for kids. You play General Rich Broccoli with a sun-powered broccoli blaster and defend North Philly, West Philly, South Philly, Center City, the Broccoli Gardens, the Grease Factory, Cotton Candy Mountain and more, 100 levels in all, from candy and junk food monsters, with a boss in each and rounds that keep getting harder. Jump, stomp and blast, big thumb controls, works on tablet, phone and keyboard. Also known as the General Broccoli game, wave shooter, arcade brawler.">
+<meta name="claude:search" content="A 3D touch-screen action game for kids. You play General Rich Broccoli with a sun-powered broccoli blaster and defend North Philly, West Philly, South Philly, Center City, the Broccoli Gardens, the Grease Factory, Cotton Candy Mountain and more, 20 missions in all, from candy and junk food monsters, with a boss in each and rounds that keep getting harder. Jump, stomp and blast, big thumb controls, works on tablet, phone and keyboard. Also known as the General Broccoli game, wave shooter, arcade brawler.">
 <meta name="description" content="Free 3D browser game. Help General Rich Broccoli save Philly and the Broccoli Gardens from Process Chaos and the Sugar Mafia.">
 <meta property="og:title" content="The Great Food Fight: Rise of the Legends"><meta property="og:description" content="Free 3D game from Jungle Star Kids. Play on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/poster.jpg"><meta property="og:url" content="https://junglestar.net/arcade/general-broccoli/"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -78,6 +78,7 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 @media(max-height:480px){#menu #pl{font-size:20px;padding:7px;margin-bottom:8px}#menu{width:min(620px,74vw)}.pc{padding:5px 7px}.lvs button{height:40px}}
 #title #pg{display:block;margin:0 0 6px;font:16px Bungee,Impact,sans-serif;color:var(--y)}.pc.shut{opacity:.72;padding:8px}.pc.shut .lvs{display:none}.pc.shut .ph{padding:0}#map .nw{grid-column:auto}.ph b{white-space:normal;line-height:1.05}.ph small{white-space:nowrap}#title{justify-content:flex-start}
 .bign{position:absolute;left:0;top:0;font:clamp(54px,11vmin,110px)/.95 Bungee,Impact,sans-serif;color:#b8ff7a;text-shadow:0 5px 0 #143312,0 0 30px #143312;text-align:center;white-space:nowrap;pointer-events:none}.bign small{display:block;font-size:.36em;color:#fff}#bbw{transform-origin:20% 50%}
+#map .go{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:9px 14px;border-radius:14px;background:#1b0f2fd9;border:2px solid var(--g);color:#fff;text-align:left;touch-action:manipulation}#map .go b{font:400 17px/1.1 Bungee,Impact,sans-serif;color:#fff}#map .go small{flex:none;font:900 14px Nunito,sans-serif;color:var(--g);margin:0}#map .go.won small{color:var(--y)}#map .go:disabled{opacity:1;border-color:#fff3;background:#1b0f2fb0}#map .go:disabled b{color:#cfc4de}#map .go:disabled small{color:#cfc4de}#map .go:active:not(:disabled){transform:translateY(3px)}
 </style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="hud" hidden>
@@ -98,11 +99,11 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 <section id="title" class="scr" hidden>
 <div><h1><small>The Great Food Fight</small>Rise of the Legends</h1>
 <div class="mrow" id="who"><button id="p1"><b>Little kid</b><small>He shoots by himself</small></button><button id="p2"><b>Big kid</b><small>You hold the blaster</small></button><button id="gar"><b>The Garage</b><small id="gcs"></small></button></div>
-<p>You are General Rich Broccoli. Process Chaos sent the candy monsters to Philly. Pick a level and save the city!</p>
+<p>You are General Rich Broccoli. Process Chaos sent the candy monsters to Philly. Pick a mission and save the city!</p>
 </div>
 <div id="menu"><p id="pg"></p><button class="b g" id="pl"><span id="pn"></span><small id="pw"></small></button><div id="map"></div></div>
 </section>
-<section id="shop" class="scr" hidden><div class="shh"><h2>The Garage</h2><b id="shc"></b><button class="b k" id="shx">Back</button></div><p>Earn cash by beating monsters. Play any level again to earn more.</p><div id="shg"></div></section>
+<section id="shop" class="scr" hidden><div class="shh"><h2>The Garage</h2><b id="shc"></b><button class="b k" id="shx">Back</button></div><p>Earn cash by beating monsters. Play any mission again to earn more.</p><div id="shg"></div></section>
 <section id="end" class="scr mid" hidden><h2></h2><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Main menu</button><button class="b k" id="gu">For grown-ups</button></div></section>
 <section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big green button to shoot. Tap the blue button or double tap the street to jump, and tap again in the air for a double jump. Stand on boxes and cars. Land on a monster to stomp it. 25 golden seeds gives you an extra life. Past the city, run into a cage to free your friends. Free them all for bonus cash. Keyboard: arrows or W A S D to run, Space to shoot, Shift to jump, G for a grenade, F for the Sun Blast.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
 <section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
