@@ -215,7 +215,7 @@ function block(p, r, soft) { if (!soft) p.x = clamp(p.x, -ARENA.x, ARENA.x); p.z
 const inp = {x: 0, y: 0, fire: false}, keys = {};
 function nearest(max = 15) { let b, m = max; for (const f of foes) { const d = f.p.distanceTo(G.pos) - f.K.r; if (d < m && Math.abs(f.p.x) < 20) { m = d; b = f; } } return b; }
 function slash(d, tg, dmg) { // Ginger: fire blade, up close
-  d.atk = 1; d.alt = !d.alt; d.cool = .3; if (tg) { const v = V().subVectors(tg.p, d.pos).setY(0), l = v.length(); if (l > 1.5) d.vel.addScaledVector(v.normalize(), Math.min(17, l * 6)); }
+  d.atk = 1; d.alt = !d.alt; d.cool = .3; if (tg) { const v = V().subVectors(tg.p, d.pos).setY(0), l = v.length(); const gap = l - tg.K.r - .9; if (gap > .2) d.vel.copy(v.normalize().multiplyScalar(Math.min(14, gap * 7))); }
   const a = arcs.find(a => a.t <= 0) || arcs[0]; a.t = 1; a.d = d; a.alt = d.alt; const reach = 2.7 + S.power * .15; let hit = false;
   for (const f of foes) if (!f.dead && f.st !== 'jump') { const x = f.p.x - d.pos.x, z = f.p.z - d.pos.z, l = Math.hypot(x, z); if (l < reach + f.K.r && (l < 1.4 || (x * Math.sin(d.yaw) + z * Math.cos(d.yaw)) / l > .1)) { hurtFoe(f, dmg, d.pos); hit = true; } }
   for (const b of bad) if (b.t > 0 && Math.hypot(b.m.position.x - d.pos.x, b.m.position.z - d.pos.z) < reach) { b.t = 0; b.m.visible = b.sh.visible = false; burst(b.m.position, ['#ffb21f', '#fff'], 5, 4, .7); }
@@ -318,7 +318,7 @@ addEventListener('pointerup', endStick); addEventListener('pointercancel', endSt
 const hold = (id, dn, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* fine */ } b.classList.add('dn'); dn(); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, () => { b.classList.remove('dn'); up?.(); }); };
 hold('bf', () => { inp.fire = true; }, () => { inp.fire = false; }); hold('bj', jump); hold('bg', swap); hold('bb', sunBlast);
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault(); if (e.repeat) return; keys[e.code] = true; if (/^(Shift|KeyC|KeyN)/.test(e.code)) jump(); if (/^(KeyG|KeyK|Tab|KeyE)/.test(e.code)) { e.preventDefault(); swap(); } if (e.code === 'KeyF' || e.code === 'KeyL') sunBlast(); if (e.code === 'KeyP' || e.code === 'Escape') pause(mode === 'play'); });
-addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; inp.fire = false; endStick(); }); addEventListener('contextmenu', e => e.preventDefault());
 function pause(on) { $('now').textContent = SONGS[song] || ''; if (on && mode === 'play') { mode = 'pause'; music.pause(); show('paus', true); for (const k in keys) keys[k] = false; inp.fire = false; endStick(); } else if (!on && mode === 'pause') { mode = 'play'; show('paus', false); audioOn(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); music.pause(); } });
 $('bp').onclick = () => pause(true); $('res').onclick = () => pause(false); $('quit').onclick = toTitle; $('bm').onclick = () => setMute(!muted); $('p1').onclick = () => start('little'); $('p2').onclick = () => start('big'); $('home').onclick = toTitle; $('skip').onclick = nextSong;

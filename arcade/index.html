@@ -560,7 +560,7 @@
             </div>
 
             <!-- Ginger and Garlic 3D game -->
-            <div class="game-card" data-unlock="1" data-place="North Philly" data-play="🥷 PLAY AS GINGER AND GARLIC 🥷">
+            <div class="game-card" data-unlock="3" data-place="South Philly" data-play="🥷 PLAY AS GINGER AND GARLIC 🥷">
                 <h3 class="game-title">🥷 Ginger and Garlic: Germ Slayers 🥷</h3>
                 <a href="ginger-garlic/"><img src="ginger-garlic/poster.jpg" alt="Ginger with a flaming sword and Garlic with glowing ice daggers inside the Mutant Fruit Lab" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
@@ -1077,7 +1077,7 @@
         .open-all{display:block;margin:0 auto 26px;background:none;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
     </style>
     <script>
-        // General Broccoli opens the other 3D games: beat North Philly, then West Philly.
+        // General Broccoli opens the other 3D games: West Philly opens Fruit Kabob, South Philly opens the ninjas.
         (() => {
             const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
             const cards = [...document.querySelectorAll('[data-unlock]')];
