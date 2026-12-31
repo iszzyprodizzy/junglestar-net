@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ginger and Garlic: Germ Slayers</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:,"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A 3D touch-screen ninja action game for kids. Swap between Ginger, who slices up close with a fire blade, and Garlic, who throws ice daggers, while the other one fights beside you. Break cages to free baby snacks in a glowing mutant fruit lab and a mystery meat factory, with a boss in each. Works on tablet, phone and keyboard. Also known as the Ginger and Garlic ninja game, brawler, beat em up.">
 <meta name="description" content="Free 3D browser game. Swap between Ginger and Garlic, slice up germs and free the baby snacks.">
 <meta property="og:title" content="Ginger and Garlic: Germ Slayers"><meta property="og:description" content="Free 3D ninja game from Jungle Star Kids. Play on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/ginger-garlic/poster.jpg">
@@ -77,6 +77,7 @@ h1{margin:0;font-size:clamp(30px,6.2vmin + 1vw,66px);line-height:.98;max-width:1
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>
 <section id="load" class="scr mid"><h2>Loading</h2><p id="lt">Waking up the ninjas</p><div><i></i></div></section>
 <script>/* the viewer's rules can block fetch(blob:), so textures load as plain images */ window.createImageBitmap=undefined</script>
+<script>if(/junglestar\.net$|^localhost$/.test(location.hostname)){const s=document.createElement("script");s.src="../app/app.js";document.body.append(s)}</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module" src="game.js"></script>
 </body></html>

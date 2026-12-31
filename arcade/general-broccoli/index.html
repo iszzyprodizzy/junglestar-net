@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Super Snack Attack! — The Last Green Shield</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:,"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A 3D touch-screen action game for kids. You play General Rich Broccoli with a sun-powered broccoli blaster and defend North Philly, West Philly, South Philly, Center City, the Broccoli Gardens, the Grease Factory, Cotton Candy Mountain and more, 20 missions in all, from candy and junk food monsters, with a boss in each and rounds that keep getting harder. Jump, stomp and blast, big thumb controls, works on tablet, phone and keyboard. Also known as the General Broccoli game, wave shooter, arcade brawler.">
 <meta name="description" content="Free 3D browser game. Help General Rich Broccoli save Philly and the Broccoli Gardens from Process Chaos and the Sugar Mafia.">
 <meta property="og:title" content="Super Snack Attack! — The Last Green Shield"><meta property="og:description" content="Have fun with the power of fruits and vegetables! Play free on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/super-snack-attack.jpg"><meta property="og:url" content="https://junglestar.net/arcade/general-broccoli/"><meta name="twitter:card" content="summary_large_image">
@@ -110,6 +110,7 @@ kbd{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>
 <section id="load" class="scr mid"><h2>Loading</h2><p id="lt">Waking up the General</p><div><i></i></div></section>
 <script>/* the viewer's rules can block fetch(blob:), so textures load as plain images */ window.createImageBitmap=undefined</script>
+<script>if(/junglestar\.net$|^localhost$/.test(location.hostname)){const s=document.createElement("script");s.src="../app/app.js";document.body.append(s)}</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module" src="game.js"></script>
 </body></html>
