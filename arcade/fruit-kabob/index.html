@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Fruit Kabob Stacker</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="A 3D touch-screen stacking game for kids. Slide a cup, a stick or a plate to catch falling fruit, match the order card or make anything you want, and dodge the rotten food. Finished smoothies, kabobs and fruit plates line up on the shelf. Also known as the fruit kabob game, fruit slider, sandwich stacker style.">
+<meta name="claude:search" content="A 3D touch-screen stacking game for kids. Slide a cup, a stick or a plate to catch falling fruit, match the order card or make anything you want, and dodge the rotten food. Four waves per neighborhood, then a party scene. Finished smoothies, kabobs and fruit plates line up on the shelf. Also known as the fruit kabob game, fruit slider, sandwich stacker style.">
 <meta name="description" content="Free 3D browser game. Catch fruit, build smoothies, kabobs and fruit plates, and dodge the rotten food.">
 <meta property="og:title" content="Fruit Kabob Stacker"><meta property="og:description" content="Free 3D cooking game from Jungle Star Kids. Play on your tablet, phone or computer."><meta property="og:image" content="https://junglestar.net/arcade/fruit-kabob/poster.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -51,10 +51,14 @@ h1{color:#fff;text-shadow:0 4px 0 #0f5a34,0 0 24px #0f3a2a}
 .pop.bad{color:#ff9a8a}#bm.off{opacity:.5}
 @media(max-width:560px){#card{top:auto;top:100px}#card div{width:44px;height:44px}#h1b{top:172px}#h2b{top:240px}#h3b{top:308px}.hk{width:54px;height:54px}.pk{width:98px}}
 @media(max-height:480px){#h1b{top:100px}#h2b{top:160px}#h3b{top:220px}.hk{width:54px;height:54px}.pk img{height:54px}.pks{margin:6px 0 0}}
-</style></head><body>
+#pips{position:absolute;left:14px;top:70px;display:flex;gap:6px}#pips i{width:24px;height:24px;border-radius:50%;border:3px solid #fff;background:#0005}#pips i.on{background:#ffd23f;border-color:#fff;box-shadow:0 0 10px #ffd23f}
+#end.win{display:flex;align-items:center;justify-content:space-between;text-align:center;padding:2.5vh 16px 3vh;background:linear-gradient(#0f3a2acc 0,#0f3a2a00 44%,#0f3a2a00 74%,#0f3a2acc)}#end.win h2{margin:0;font-size:clamp(30px,6.4vw,64px);line-height:1;color:#ffd23f;text-shadow:0 5px 0 #5a1f00}#end.win p{margin:auto 0 12px;font-size:19px;text-shadow:0 2px 4px #000b}#end.win .row{justify-content:center}
+#stars{display:flex;gap:10px;margin:8px 0 0}#stars svg{width:clamp(46px,8vw,76px);fill:#0007;stroke:#fff;stroke-width:2}#stars .on{fill:#ffd23f;animation:st .5s backwards cubic-bezier(.3,1.8,.5,1)}@keyframes st{from{transform:scale(0) rotate(-90deg)}}
+@media(max-width:620px){#end.win p{margin:12px 0 auto}#end.win .row{gap:9px}#end.win .b{padding:12px 20px;font-size:18px}}
+@media(max-width:620px){#end.win p{margin:12px 0 auto}#end.win .row{gap:9px}#end.win .b{padding:12px 20px;font-size:18px}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
-<p id="sc">0</p><p id="lv"></p><p id="hp" aria-label="Hearts"></p>
+<p id="sc">0</p><p id="lv"></p><div id="pips" aria-label="Treats left in this wave"></div>
 <div id="card"></div>
 <button class="hk" id="h1b" data-k="cup" aria-label="Use a cup"><img alt=""></button><button class="hk" id="h2b" data-k="stick" aria-label="Use a stick"><img alt=""></button><button class="hk" id="h3b" data-k="plate" aria-label="Use a plate"><img alt=""></button>
 <button id="bm" aria-label="Sound"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9z"/><path id="wav" d="M15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -65,9 +69,9 @@ h1{color:#fff;text-shadow:0 4px 0 #0f5a34,0 0 24px #0f3a2a}
 <section id="title" class="scr" hidden><div><h1>Fruit Kabob Stacker</h1>
 <p>Everybody is hungry! Catch the fresh fruit, stack it up and serve it. Dodge the rotten stuff.</p>
 <div class="pks"><button class="pk" data-k="cup"><img alt="">Cup</button><button class="pk" data-k="stick"><img alt="">Stick</button><button class="pk" data-k="plate"><img alt="">Plate</button></div>
-<div class="row"><button class="b g" id="p1">Little kid<small>Match the card</small></button><button class="b" id="p2">Big kid<small>Stack it in order</small></button><button class="b" id="p3">Make anything<small>No rules</small></button></div></div></section>
-<section id="end" class="scr mid" hidden><h2></h2><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Main menu</button><button class="b k" id="gu">For grown-ups</button></div></section>
-<section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Slide your finger left and right to catch fruit. The card shows what to catch. Tap the cup, stick or plate to change what you hold. A star counts as any fruit. Rotten food knocks your fruit off. Keyboard: arrows to move, 1, 2 and 3 to change, Space to serve.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Stop</button></div></section>
+<div class="row"><button class="b g" id="p1">Little kid<small>Match the card</small></button><button class="b" id="p2">Big kid<small>Faster and longer</small></button><button class="b" id="p3">Make anything<small>No card, no rules</small></button></div></div></section>
+<section id="end" class="scr mid" hidden><h2></h2><div id="stars" hidden></div><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Main menu</button><button class="b k" id="gu">For grown-ups</button></div></section>
+<section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Slide your finger left and right to catch fruit. The card shows what to catch. Tap the cup, stick or plate to change what you hold. A star counts as any fruit. Rotten food knocks your fruit off. Fill every circle to finish the wave. Four waves, then the party! Keyboard: arrows to move, 1, 2 and 3 to change, Space to serve.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Stop</button></div></section>
 <section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>
 <section id="load" class="scr mid"><h2>Loading</h2><p id="lt">Washing the fruit</p><div><i></i></div></section>
