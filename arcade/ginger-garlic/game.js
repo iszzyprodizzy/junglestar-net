@@ -73,7 +73,7 @@ function setWorld(key) { if (world?.key === key) return; world?.drop(); world = 
 async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('800 17px Nunito')]), new Promise(r => setTimeout(r, 2500))]); } catch { /* fallback font */ }
   setWorld('lab'); await need([...new Set([...PLACES.flatMap(p => p.kids), ...kindsOf(PLACES[0])])]);
-  setup(); show('load', false); toTitle(); requestAnimationFrame(loop);
+  setup(); show('load', false); if (location.hash === '#factory' && open() > 0) { pickPlace = 1; await toPlace(1); } toTitle(); requestAnimationFrame(loop);
   for (const p of PLACES.slice(1)) for (const k of kindsOf(p)) await load(k).catch(() => { delete pending[k]; });
 }
 

@@ -2,7 +2,6 @@
 import * as T from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {buildWorld} from './world.js';
-import {buildHub, SPOTS, route} from './hub.js';
 
 /* ---------- things you will want to change ---------- */
 const FOES = {
@@ -38,7 +37,7 @@ const show = (i, on) => { $(i).hidden = !on; };
 const store = {get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }};
 
 // everything the player keeps: cash, lives, grenades and upgrades. No limits on any of them.
-const bank = (() => { const d = {cash: 0, lives: 3, nades: 0, up: {}, wins: [0, 0, 0, 0], at: 'north', lv: ''}; try { Object.assign(d, JSON.parse(store.get('grb-save') || '{}')); } catch { /* start fresh */ } return d; })(), up = k => bank.up[k] || 0;
+const bank = (() => { const d = {cash: 0, lives: 3, nades: 0, up: {}, wins: [0, 0, 0, 0]}; try { Object.assign(d, JSON.parse(store.get('grb-save') || '{}')); } catch { /* start fresh */ } return d; })(), up = k => bank.up[k] || 0;
 const GEAR = [
   {k: 'gun', name: 'Stronger blaster', tell: 'Hits 20% harder', max: 8, cost: n => 150 + n * 150},
   {k: 'hp', name: 'Tougher General', tell: '20 more health', max: 8, cost: n => 120 + n * 120},
@@ -62,7 +61,7 @@ let ac, out, voice, muted = store.get('grb-mute') === '1';
 const music = new Audio(); music.volume = .32; let line = [], song = 0;
 const cue = n => 'a/t' + String(n).padStart(2, '0') + '.mp3';
 function queue(list) { const rest = SONGS.map((_, i) => i).filter(i => i && !list.includes(i)).sort(() => Math.random() - .5); line = [...list, ...rest]; nextSong(); } // the neighborhood's songs first, then the rest of the album
-function nextSong() { if (!line.length) line = SONGS.map((_, i) => i).slice(1).sort(() => Math.random() - .5); song = line.shift(); music.src = cue(song); $('now').textContent = SONGS[song]; if (ac && !muted && (mode === 'play' || mode === 'map')) music.play().catch(() => {}); }
+function nextSong() { if (!line.length) line = SONGS.map((_, i) => i).slice(1).sort(() => Math.random() - .5); song = line.shift(); music.src = cue(song); $('now').textContent = SONGS[song]; if (ac && !muted && mode === 'play') music.play().catch(() => {}); }
 music.addEventListener('ended', nextSong); let bad404 = 0; music.addEventListener('error', () => { if (bad404++ < 5) setTimeout(nextSong, 800); });
 function audioOn() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); out.gain.value = muted ? 0 : .5;
@@ -78,11 +77,11 @@ const sfx = {
   wave: () => [392, 392, 523, 659].forEach((f, i) => tone(f, f, .16, 'square', .15, i * .12)), win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .22, 'triangle', .3, i * .14)), lose: () => [392, 330, 262].forEach((f, i) => tone(f, f * .95, .3, 'triangle', .3, i * .22)),
   veg() { if (!voice || muted) return; const s = ac.createBufferSource(), a = ac.createGain(); a.gain.value = 2.2; s.buffer = voice; s.connect(a).connect(out); s.start(); },
 };
-function setMute(m) { muted = m; store.set('grb-mute', m ? '1' : '0'); $('wav').style.opacity = m ? 0 : 1; if (out) out.gain.value = m ? 0 : .5; if (m) music.pause(); else if (ac && (mode === 'play' || mode === 'map')) music.play().catch(() => {}); }
+function setMute(m) { muted = m; store.set('grb-mute', m ? '1' : '0'); $('wav').style.opacity = m ? 0 : 1; if (out) out.gain.value = m ? 0 : .5; if (m) music.pause(); else if (ac && mode === 'play') music.play().catch(() => {}); }
 
 /* ---------- loading ---------- */
 const models = {}, loader = new GLTFLoader();
-let world, glow, hub, mode = 'load';
+let world, glow, mode = 'load';
 const kindsOf = p => [...new Set([...p.waves.flatMap(w => Object.keys(w.foes)), ...p.help, p.boss])];
 const pending = {};
 const load = k => pending[k] ||= (async () => { const g = await loader.parseAsync(Uint8Array.from(atob((await import(`./m/${k}.js`)).default), c => c.charCodeAt(0)).buffer, ''); g.scene.traverse(o => { if (o.isMesh) { const map = o.material.map; map.anisotropy = 2; o.material = new T.MeshLambertMaterial({map}); o.frustumCulled = k !== 'general'; } }); models[k] = g; })();
@@ -152,36 +151,24 @@ let shake = 0;
 /* ---------- game state ---------- */
 let A = {x0: -18.5, x1: 18.5, z0: -8.3, z1: 7}; const partNow = () => world.parts[Math.min(S.part || 0, world.parts.length - 1)];
 const S = {}; let L = LEVELS.little, lv = 'little';
-function toTitle() { keep(); mode = 'title'; clear(); scene.add(G.o); G.o.scale.setScalar(1); G.pos.set(4.2, 0, 2.2); G.yaw = -1.05; G.o.visible = gun.visible = true; G.y = G.vy = G.air = G.spin = 0; aimer.visible = false; play('idle', 0); for (const i of ['city', 'shop']) show(i, false); show('title', true); show('hud', false); show('end', false); show('paus', false); music.pause(); }
+function toTitle() { keep(); mode = 'title'; clear();  G.pos.set(4.2, 0, 2.2); G.yaw = -1.05; G.o.visible = gun.visible = true; G.y = G.vy = G.air = G.spin = 0; aimer.visible = false; play('idle', 0); show('shop', false); drawMap(); show('title', true); show('hud', false); show('end', false); show('paus', false); music.pause(); }
 function clear() { world.reset?.(); A = {...world.parts[0]}; for (const q of waves) { q.t = 0; q.m.visible = false; } for (const q of drops) { q.t = 0; q.ring.visible = q.ball.visible = false; } if (world?.trolley) { world.trolley.on = false; world.trolley.o.visible = false; } aimer.visible = false; for (const f of foes) kill(f); foes.length = 0; for (const s of [...shots, ...bad]) { s.t = 0; s.m.visible = false; if (s.sh) s.sh.visible = false; } for (const p of picks) { p.on = false; p.m.visible = false; } for (const n of nades) { n.t = -1; n.m.visible = false; } }
 const open = () => clamp(+store.get('grb-open') || 0, 0, 3);
 const keep = () => { if (S.wave !== undefined && S.live) { bank.lives = Math.max(S.lives, S.state === 'lost' ? 3 : 1); bank.nades = S.nades; } save(); }; // copy what you are carrying into the save
-/* ---------- the city map ---------- */
-const HOME = /junglestar\.net$|^localhost$/.test(location.hostname), LINK = p => (HOME ? '../' : 'https://junglestar.net/arcade/') + p, ORDER = ['north', 'west', 'south', 'center'];
-const walk = {path: [], pos: V(), yaw: 0}; let spot = 'north'; const tags = {};
-const seedsHave = () => +store.get('grb-seeds') || 0, lockedBy = k => { const p = SPOTS[k].place; if (p !== undefined) return p > open() ? PLACES[p - 1].name : ''; return k === 'ninja' && open() < 1 ? 'North Philly' : k === 'fruit' && open() < 2 ? 'West Philly' : ''; };
-function toMap(at) { keep(); S.live = false; mode = 'map'; clear(); hub ||= buildHub(glow); for (const i of ['title', 'end', 'paus', 'gate', 'hud', 'shop']) show(i, false); show('city', true); spot = at || bank.at; if (!SPOTS[spot]) spot = 'north'; const s = SPOTS[spot]; walk.path = []; walk.pos.set(s.x, 0, s.z); walk.yaw = 0; hub.scene.add(G.o); G.o.scale.setScalar(1.2); G.o.visible = true; mix.stopAllAction(); cur = null; G.busy = 0; play('idle', 0); hub.set({open: open(), wins: bank.wins, seeds: seedsHave()});
-  if (!tags.north) for (const k in SPOTS) { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = SPOTS[k].name; b.className = 'tag'; b.append(n, document.createElement('small')); b.onclick = () => goSpot(k); $('tags').append(b); tags[k] = b; }
-  for (const k in SPOTS) { const p = SPOTS[k].place, l = lockedBy(k); tags[k].lastElementChild.textContent = l ? 'Locked' : p !== undefined ? (bank.wins[p] ? 'Saved!' : 'Needs you!') : {ninja: 'Play as the ninjas', garage: 'Upgrades', fruit: 'Stack and serve', garden: `${seedsHave()} seeds`}[k]; tags[k].classList.toggle('lk', !!l); }
-  wallet(); card(); if (line.length < 20 || music.paused) queue([11, 22, 9]); audioOn(); }
-const wallet = () => { $('wal').innerHTML = ''; for (const [c, v, n] of [['cash', '$' + bank.cash.toLocaleString(), 'Cash'], ['life', bank.lives, 'Lives'], ['gren', bank.nades, 'Grenades'], ['seed', seedsHave(), 'Golden seeds']]) { const e = document.createElement('span'); e.className = c; e.title = n; e.setAttribute('aria-label', `${n}: ${v}`); e.textContent = v; $('wal').append(e); } };
-function goSpot(k) { audioOn(); if (k === spot && !walk.path.length) { card(); return; } walk.path = [...(walk.path.length ? [walk.path[0]] : []), ...route(walk.path[0] || spot, k)]; spot = k; bank.at = k; $('spc').hidden = true; tone(500, 760, .1, 'triangle', .2); }
-function card() { const k = spot, s = SPOTS[k], l = lockedBy(k), p = s.place, go = $('spgo'); $('spc').hidden = false; $('spn').textContent = s.name; go.removeAttribute('href'); go.onclick = null; go.hidden = false; go.target = '';
-  if (l) { $('spt').textContent = `Save ${l} to unlock this.`; go.hidden = true; return; }
-  if (p !== undefined) { $('spt').textContent = bank.wins[p] ? `Saved ${bank.wins[p]} ${bank.wins[p] === 1 ? 'time' : 'times'}. Play again to earn more cash, lives and grenades.` : `Five parts, then ${PLACES[p].bossName}.`; go.textContent = bank.wins[p] ? 'Play again' : 'Save the city'; go.onclick = () => { save(); start(lv, 0, p); }; return; }
-  if (k === 'garage') { $('spt').textContent = 'Spend your cash on upgrades, grenades and lives.'; go.textContent = 'Go inside'; go.onclick = openShop; return; }
-  if (k === 'garden') { const n = seedsHave(), g = Math.min(24, Math.floor(n / 5)); $('spt').textContent = `${n} golden seeds, ${g} ${g === 1 ? 'plant' : 'plants'} growing. ` + (g > 23 ? 'Your garden is full!' : `${5 - n % 5} more for the next one.`); go.hidden = true; return; }
-  $('spt').textContent = k === 'ninja' ? 'Slice germs in the Mutant Fruit Lab and the Mystery Meat Factory.' : 'Catch the fruit, stack it high and feed the block.'; go.textContent = k === 'ninja' ? 'Play as Ginger and Garlic' : 'Play Fruit Kabob Stacker'; go.href = LINK(k === 'ninja' ? 'ginger-garlic/' : 'fruit-kabob/'); if (!HOME) go.target = '_blank'; }
+/* ---------- the start menu ---------- */
+const HOME = /junglestar\.net$|^localhost$/.test(location.hostname), LINK = p => (HOME ? '../' : 'https://junglestar.net/arcade/') + p;
+function menuButton(name, tell, on, off, go) { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = name; b.append(n, tell); b.className = on ? 'on' : ''; b.disabled = off; b.onclick = go; return b; }
+const visit = p => { if (HOME) location.href = LINK(p); else window.open(LINK(p), '_blank', 'noopener'); };
+function drawMap() {
+  $('map').replaceChildren(...PLACES.map((p, i) => menuButton(p.name, i > open() ? `Beat ${PLACES[i - 1].name}` : i === pickPlace ? 'Ready' : bank.wins[i] ? 'Saved. Play again' : 'Tap to pick', i === pickPlace, i > open(), () => { pickPlace = i; drawMap(); toPlace(i); })));
+  const lab = open() > 0, fac = lab && +(store.get('gng-open') || 0) > 0; $('nin').replaceChildren(menuButton('Mutant Fruit Lab', lab ? 'Play' : 'Beat North Philly', false, !lab, () => visit('ginger-garlic/#lab')), menuButton('Mystery Meat Factory', fac ? 'Play' : HOME || !lab ? 'Beat the Fruit Lab' : 'Play', false, !lab || (HOME && !fac), () => visit('ginger-garlic/#factory')));
+  $('oth').replaceChildren(menuButton('Fruit Kabob Stacker', open() > 1 ? 'Play' : 'Beat West Philly', false, open() < 2, () => visit('fruit-kabob/'))); $('gcs').textContent = '$' + bank.cash.toLocaleString(); }
 function openShop() { show('shop', true); drawShop(); }
-function drawShop() { $('shc').textContent = '$' + bank.cash.toLocaleString(); $('shg').replaceChildren(...GEAR.map(g => { const n = up(g.k), full = !g.give && n >= g.max, c = g.cost(n), b = document.createElement('button'), a = document.createElement('b'), t = document.createElement('small'), q = document.createElement('span'); a.textContent = g.name; t.textContent = g.give ? `${g.tell}. You have ${bank[g.give]}` : `${g.tell}. Level ${n} of ${g.max}`; q.textContent = full ? 'Maxed out' : '$' + c; b.append(a, t); if (!g.give) { const i = document.createElement('i'); i.style.setProperty('--n', n / g.max); b.append(i); } b.append(q); b.disabled = full || bank.cash < c; b.onclick = () => { bank.cash -= c; if (g.give) bank[g.give] += g.n; else bank.up[g.k] = n + 1; save(); sfx.get(); drawShop(); wallet(); }; return b; })); }
-function stepMap(dt) { hub.tick(dt); mix.update(dt); const n = walk.path[0]; if (n) { const s = SPOTS[n], dx = s.x - walk.pos.x, dz = s.z - walk.pos.z, l = Math.hypot(dx, dz), m = 9 * dt; if (l <= m) { walk.pos.set(s.x, 0, s.z); walk.path.shift(); if (!walk.path.length) { play('idle'); card(); sfx.land(); save(); } } else { walk.pos.x += dx / l * m; walk.pos.z += dz / l * m; const a = Math.atan2(dx, dz); let q = (a - walk.yaw + Math.PI * 5) % (Math.PI * 2) - Math.PI; walk.yaw += q * Math.min(1, dt * 14); play('run'); } } else walk.yaw += (0 - ((walk.yaw + Math.PI * 5) % (Math.PI * 2) - Math.PI)) * Math.min(1, dt * 6);
-  G.o.position.set(walk.pos.x, .3, walk.pos.z); G.o.rotation.set(0, walk.yaw, 0); hub.sha.position.x = walk.pos.x; hub.sha.position.z = walk.pos.z; for (const k in hub.pads) hub.pads[k].scale.setScalar(k === spot ? 1.08 + Math.sin(performance.now() / 180) * .07 : 1);
-  const asp = innerWidth / innerHeight, tall = asp < 1, d = clamp((tall ? 12.4 : 15.6) / (Math.tan(cam.fov * Math.PI / 360) * asp), 24.5, 46), ax = walk.pos.x * (tall ? .12 : .06), up1 = tall ? .9 : .78, back = Math.sqrt(1 - up1 * up1); eye.lerp(V(ax, d * up1, d * back + (tall ? 1 : 1.6)), tl++ < 2 ? 1 : 1 - Math.exp(-4 * dt)); cam.position.copy(eye); cam.lookAt(ax, 0, tall ? 3.6 : 2.7); cam.updateMatrixWorld();
-  for (const k in tags) { const v = V(SPOTS[k].x, .2, SPOTS[k].z + 1.2).project(cam); tags[k].style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,0)`; } }
+function drawShop() { $('shc').textContent = '$' + bank.cash.toLocaleString(); $('shg').replaceChildren(...GEAR.map(g => { const n = up(g.k), full = !g.give && n >= g.max, c = g.cost(n), b = document.createElement('button'), a = document.createElement('b'), t = document.createElement('small'), q = document.createElement('span'); a.textContent = g.name; t.textContent = g.give ? `${g.tell}. You have ${bank[g.give]}` : `${g.tell}. Level ${n} of ${g.max}`; q.textContent = full ? 'Maxed out' : '$' + c; b.append(a, t); if (!g.give) { const i = document.createElement('i'); i.style.setProperty('--n', n / g.max); b.append(i); } b.append(q); b.disabled = full || bank.cash < c; b.onclick = () => { bank.cash -= c; if (g.give) bank[g.give] += g.n; else bank.up[g.k] = n + 1; save(); sfx.get(); drawShop(); }; return b; })); }
 let pickPlace = 0;
 async function toPlace(i) { show('load', true); $('lt').textContent = `Heading to ${PLACES[i].name}`; await new Promise(r => setTimeout(r, 40)); try { await need(kindsOf(PLACES[i])); setWorld(PLACES[i].key); } catch (e) { console.error(e); } show('load', false); }
 async function start(k, from = 0, place = pickPlace, keep = null) {
-  audioOn(); lv = k; L = LEVELS[k]; mode = 'load'; show('city', false); show('shop', false); scene.add(G.o); G.o.scale.setScalar(1); bank.at = ORDER[place]; if (world.key !== PLACES[place].key) await toPlace(place); pickPlace = place; clear();
+  audioOn(); lv = k; L = LEVELS[k]; mode = 'load'; if (world.key !== PLACES[place].key) await toPlace(place); pickPlace = place; clear();
   const same = keep && keep.place === place; Object.assign(S, {place, round: keep?.round || 0, score: keep?.score || 0, sun: keep?.sun || 0, nades: Math.max(bank.nades, place || from || keep?.round ? 3 : 0), live: true, wave: from - 1, part: Math.min(from, world.parts.length - 1), lives: Math.max(3, bank.lives), seeds: keep?.seeds || 0, state: 'gap', t: 1.6, combo: 0, ct: 0, power: Math.min(4, [1, 2, 2, 3][place] + from + (keep?.round ? 1 : 0)), left: [], spawn: 0, boss: null, kills: 0, haz: 9});
   A = {...partNow()}; seeds.forEach((q, i) => { const p = world.seeds[i]; q.on = false; q.m.visible = false; if (p) { [q.x, q.z, q.y] = p; q.on = q.x > A.x0 - 8; q.m.position.set(q.x, q.y, q.z); } }); G.pos.set(world.parts.length < 2 ? 0 : S.part ? A.x0 + 3 : -7, 0, 1.5); G.vel.set(0, 0, 0); G.yaw = world.parts.length > 1 ? Math.PI * .6 : Math.PI; G.hp = MAX(); G.inv = 1; G.busy = G.cool = G.y = G.vy = G.air = G.spin = 0; cur = null; mix.stopAllAction(); play('idle', 0);
   for (const i of ['title', 'end', 'paus', 'gate']) show(i, false); show('hud', true); show('boss', false); mode = 'play'; tl = 0; if (!same || music.ended || !music.src) queue(PLACES[place].songs); else if (!muted) music.play().catch(() => {});
@@ -331,14 +318,13 @@ function finish(w) {
   mode = 'over'; if (!w) music.pause(); const best = Math.max(S.score, +store.get('grb-best') || 0), p = PLACES[S.place], nx = PLACES[(S.place + 1) % 4]; store.set('grb-best', best); S.won = w;
   $('end').querySelector('h2').textContent = w ? (S.place === 3 ? 'You saved Philadelphia!' : `${p.name} is saved!`) : 'The General needs a rest';
   $('end').querySelector('p').textContent = `Score ${S.score.toLocaleString()}. Best ${best.toLocaleString()}. ` + (world.parts.length > 1 ? `Golden seeds: ${S.seeds}. Cash: $${bank.cash.toLocaleString()}. ` : '') + (w ? (S.place === 3 ? `But Process Chaos is coming back. Can you hold round ${S.round + 2}?` : `Next stop, ${nx.name}!`) : `Eat your vegetables and get back to ${S.wave >= bossAt() ? 'the boss' : waveName(S.wave)}.`);
-  const nw = w && S.place < 2; show('new', nw); if (nw) { $('new').firstElementChild.textContent = fresh === S.place + 1 ? 'New game unlocked' : 'Bonus game'; $('nt').textContent = ['Ginger and Garlic', 'Fruit Kabob Stacker'][S.place]; $('nl').textContent = S.place ? 'Play it now' : 'Play as Ginger and Garlic'; $('nl').href = ['../ginger-garlic/', '../fruit-kabob/'][S.place]; if (!/junglestar\.net$|^localhost$/.test(location.hostname)) { $('nl').href = 'https://junglestar.net/arcade/' + ['ginger-garlic/', 'fruit-kabob/'][S.place]; $('nl').target = '_blank'; } }
+  const nw = w && S.place < 2; show('new', nw); if (nw) { $('new').firstElementChild.textContent = fresh === S.place + 1 ? 'New game unlocked' : 'Bonus game'; $('nt').textContent = ['Ginger and Garlic', 'Fruit Kabob Stacker'][S.place]; $('nl').textContent = S.place ? 'Play it now' : 'Play as Ginger and Garlic'; $('nl').href = ['../ginger-garlic/#lab', '../fruit-kabob/'][S.place]; if (!/junglestar\.net$|^localhost$/.test(location.hostname)) { $('nl').href = 'https://junglestar.net/arcade/' + ['ginger-garlic/', 'fruit-kabob/'][S.place]; $('nl').target = '_blank'; } }
   $('again').textContent = w ? `Go to ${nx.name}` : 'Try again'; show('end', true); show('hud', false); if (!w) play('idle');
 }
 
 /* ---------- loop ---------- */
 let last = 0, tl = 0, slow = 0; const look = V(0, 1.6, -3), eye = V(0, 8, 13);
 function step(dt) {
-  if (mode === 'map') { stepMap(dt); return; }
   if (mode === 'play') { if (S.state !== 'won') stepMe(dt); else { G.yaw += (0 - G.yaw) * Math.min(1, dt * 5); } if (mode === 'play') { hazards(dt); for (const f of foes) if (!f.dead) stepFoe(f, dt); for (let i = foes.length; i--;) if (foes[i].dead) { foes[i].dead = false; kill(foes[i]); foes.splice(i, 1); if (S.state === 'fight') hud(); } flow(dt); } }
   if (mode !== 'pause') { pose(dt); stepFx(dt); world.tick?.(dt, eye.x); }
 }
@@ -352,7 +338,7 @@ function camera(dt) {
 function loop(t) {
   requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = Math.min(.05, raw || .016);
   if (raw < .2 && mode === 'play') { slow += ((raw > .027 ? 1 : 0) - slow) * .02; if (slow > .6 && ratio > .8) { ratio = Math.max(.8, ratio * .82); renderer.setPixelRatio(ratio); size(); slow = 0; } } // slower tablets get a softer picture, not a choppy one
-  step(dt); if (mode !== 'pause' && mode !== 'map') camera(dt); if (mode === 'play') { arrow(); goSign(); } renderer.render(mode === 'map' ? hub.scene : scene, cam);
+  step(dt); if (mode !== 'pause') camera(dt); if (mode === 'play') { arrow(); goSign(); } renderer.render(scene, cam);
 }
 
 /* ---------- controls ---------- */
@@ -366,14 +352,13 @@ addEventListener('pointerup', endStick); addEventListener('pointercancel', endSt
 const hold = (id, dn, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* fine */ } b.classList.add('dn'); dn(); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, () => { b.classList.remove('dn'); up?.(); }); };
 hold('bf', () => { inp.fire = true; }, () => { inp.fire = false; }); hold('bj', jump); hold('bg', grenade); hold('bb', sunBlast);
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (/^(Arrow|Space)/.test(e.code) && mode === 'play') e.preventDefault(); if (e.repeat) return; document.body.classList.add('kb'); keys[e.code] = true; if (/^(Shift|KeyC|KeyN)/.test(e.code)) jump(); if (e.code === 'KeyG' || e.code === 'KeyK') grenade(); if (e.code === 'KeyF' || e.code === 'KeyL') sunBlast(); if (e.code === 'KeyP' || e.code === 'Escape') pause(mode === 'play'); });
-addEventListener('keydown', e => { if (mode !== 'map' || !$('shop').hidden) return; const d = {ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1]}[e.code], s = SPOTS[spot]; if (d) { e.preventDefault(); let b, m = 1e9; for (const k in SPOTS) { const x = SPOTS[k].x - s.x, z = SPOTS[k].z - s.z, f = x * d[0] + z * d[1], o = Math.abs(x * d[1]) + Math.abs(z * d[0]); if (f > 1 && f + o * 3 < m) { m = f + o * 3; b = k; } } if (b) goSpot(b); } else if ((e.code === 'Enter' || e.code === 'Space') && !$('spc').hidden && !$('spgo').hidden) { e.preventDefault(); $('spgo').click(); } });
 addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('contextmenu', e => e.preventDefault());
 function pause(on) { $('now').textContent = SONGS[song] || ''; if (on && mode === 'play') { mode = 'pause'; music.pause(); show('paus', true); for (const k in keys) keys[k] = false; inp.fire = false; endStick(); } else if (!on && mode === 'pause') { mode = 'play'; show('paus', false); audioOn(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); pause(true); music.pause(); } });
-$('bp').onclick = () => pause(true); $('res').onclick = () => pause(false); $('quit').onclick = () => toMap(); $('mt').onclick = toTitle; $('shx').onclick = () => { show('shop', false); card(); }; $('bm').onclick = () => setMute(!muted); $('p1').onclick = () => { lv = bank.lv = 'little'; tl = 0; toMap(); }; $('p2').onclick = () => { lv = bank.lv = 'big'; tl = 0; toMap(); }; $('home').onclick = () => { tl = 0; toMap(S.won ? ORDER[Math.min(open(), 3)] : ORDER[S.place]); }; $('skip').onclick = nextSong;
+$('bp').onclick = () => pause(true); $('res').onclick = () => pause(false); $('quit').onclick = toTitle; $('gar').onclick = openShop; $('shx').onclick = () => { show('shop', false); drawMap(); }; $('bm').onclick = () => setMute(!muted); $('p1').onclick = () => start('little'); $('p2').onclick = () => start('big'); $('home').onclick = () => { if (S.won) { pickPlace = Math.min(open(), 3); toPlace(pickPlace).then(toTitle); } else toTitle(); }; $('skip').onclick = nextSong;
 $('again').onclick = () => S.won ? start(lv, 0, (S.place + 1) % 4, {place: -1, round: S.round + (S.place === 3 ? 1 : 0), score: S.score, sun: S.sun, seeds: S.seeds}) : start(lv, S.wave, S.place, {place: S.place, round: S.round, score: Math.round(S.score * .5), seeds: S.seeds});
 let ans = 0; $('gu').onclick = () => { const a = rnd(6, 9) | 0, b = rnd(6, 9) | 0; ans = a * b; $('gq').textContent = `${a} times ${b}`; $('ga').value = ''; show('g1', true); show('g2', false); show('gate', true); };
 $('gk').onclick = () => { if (+$('ga').value === ans) { show('g1', false); show('g2', true); } else $('gu').onclick(); }; $('ga').onkeydown = e => { if (e.key === 'Enter') $('gk').onclick(); }; $('gb').onclick = $('gc').onclick = () => show('gate', false);
 setMute(muted);
-window.grb = {bank, toMap, goSpot, get spot() { return spot; }, walk, get hub() { return hub; }, get A() { return A; }, get world() { return world; }, seeds, floorAt, smash, hurtMe, jump, setWorld, toPlace, PLACES, music, S, G, foes, inp, keys, picks, step, start, nextWave, hurtFoe, sunBlast, grenade, renderer, get mode() { return mode; }};
+window.grb = {bank, get A() { return A; }, get world() { return world; }, seeds, floorAt, smash, hurtMe, jump, setWorld, toPlace, PLACES, music, S, G, foes, inp, keys, picks, step, start, nextWave, hurtFoe, sunBlast, grenade, renderer, get mode() { return mode; }};
 boot().catch(e => { console.error(e); $('lt').textContent = 'Something did not load. Check your internet and open the page again.'; });
