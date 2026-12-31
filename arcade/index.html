@@ -525,12 +525,12 @@
             
             <!-- Featured 3D game -->
             <div class="game-card">
-                <h3 class="game-title">🥦 General Rich Broccoli Saves Philadelphia 🥦</h3>
-                <a href="general-broccoli/"><img src="general-broccoli/poster.jpg" alt="General Rich Broccoli fighting the Cotton Candy Machine in North Philly" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
+                <h3 class="game-title">🥦 Rise of the Legends: General Rich Broccoli 🥦</h3>
+                <a href="general-broccoli/"><img src="general-broccoli/poster.jpg" alt="General Rich Broccoli fighting the Cotton Candy Machine in a wide open carnival lot" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
-                    Our first 3D game! Save North Philly, West Philly, South Philly and Center City from
+                    The free version of The Great Food Fight! Save North Philly, West Philly, South Philly and Center City from
                     Process Chaos. Jump, stomp, throw grenades and blast candy monsters back to the carnival.
-                    Beat the boss to unlock the next neighborhood. It keeps getting harder forever!
+                    Every neighborhood has five parts, cars and trucks to jump on, and a giant boss in a wide open field. Earn cash, stack up lives and grenades, and upgrade your gear!
                 </p>
                 
                 <div class="game-features">
@@ -542,7 +542,7 @@
                     <div class="feature">
                         <div class="feature-icon">🏙️</div>
                         <strong>Four Neighborhoods</strong><br>
-                        Dodge the trolley, jump the syrup, defend City Hall!
+                        Run the whole block, dodge the trolley, defend City Hall!
                     </div>
                     <div class="feature">
                         <div class="feature-icon">👹</div>
@@ -560,7 +560,7 @@
             </div>
 
             <!-- Ginger and Garlic 3D game -->
-            <div class="game-card" data-unlock="1" data-place="North Philly">
+            <div class="game-card" data-unlock="3" data-place="South Philly" data-play="🥷 PLAY AS GINGER AND GARLIC 🥷">
                 <h3 class="game-title">🥷 Ginger and Garlic: Germ Slayers 🥷</h3>
                 <a href="ginger-garlic/"><img src="ginger-garlic/poster.jpg" alt="Ginger with a flaming sword and Garlic with glowing ice daggers inside the Mutant Fruit Lab" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
@@ -1077,7 +1077,7 @@
         .open-all{display:block;margin:0 auto 26px;background:none;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
     </style>
     <script>
-        // General Broccoli opens the other 3D games: beat North Philly, then West Philly.
+        // General Broccoli opens the other 3D games: West Philly opens Fruit Kabob, South Philly opens the ninjas.
         (() => {
             const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
             const cards = [...document.querySelectorAll('[data-unlock]')];
@@ -1087,8 +1087,8 @@
                     const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
                     c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
                     for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
-                    b.textContent = shut ? '🥦 PLAY GENERAL BROCCOLI 🥦' : '🎮 PLAY NOW! 🎮';
-                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in General Broccoli to unlock this game!`; b.before(n); }
+                    b.textContent = shut ? '🥦 PLAY RISE OF THE LEGENDS 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
+                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Rise of the Legends to unlock this game!`; b.before(n); }
                 }
                 open.hidden = !locked;
             };
