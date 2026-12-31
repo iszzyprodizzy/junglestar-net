@@ -560,7 +560,7 @@
             </div>
 
             <!-- Ginger and Garlic 3D game -->
-            <div class="game-card" data-unlock="1" data-place="North Philly">
+            <div class="game-card" data-unlock="1" data-place="North Philly" data-play="🥷 PLAY AS GINGER AND GARLIC 🥷">
                 <h3 class="game-title">🥷 Ginger and Garlic: Germ Slayers 🥷</h3>
                 <a href="ginger-garlic/"><img src="ginger-garlic/poster.jpg" alt="Ginger with a flaming sword and Garlic with glowing ice daggers inside the Mutant Fruit Lab" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
@@ -1087,7 +1087,7 @@
                     const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
                     c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
                     for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
-                    b.textContent = shut ? '🥦 PLAY RISE OF THE LEGENDS 🥦' : '🎮 PLAY NOW! 🎮';
+                    b.textContent = shut ? '🥦 PLAY RISE OF THE LEGENDS 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
                     if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Rise of the Legends to unlock this game!`; b.before(n); }
                 }
                 open.hidden = !locked;
