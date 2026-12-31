@@ -2,9 +2,9 @@
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {SPONSORS} from './sponsors.js';
+import {NORTH, northMore} from './north.js';
 
-export const ARENA = {x: 18.5, z0: -8.3, z1: 7};
-export const STORE = {x: -13, z: -7.2};
+export const PARTS = {north: NORTH}, BLOCK = {name: '', x0: -18.5, x1: 18.5, z0: -8.3, z1: 7, store: [-13, -7.2]};
 let seed = 7, shine;
 const R = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (a - b) * (seed / 2147483647); };
 
@@ -45,7 +45,7 @@ const SKY = {
 export function buildWorld(stage, key = 'north') {
   const K = SKY[key], scene = new T.Group(); stage.add(scene); seed = 7;
   const bag = new Map();
-  const add = (geo, mat, x = 0, y = 0, z = 0, ry = 0) => { geo.rotateY(ry); geo.translate(x, y, z); if (geo.index) geo = geo.toNonIndexed(); (bag.get(mat) || bag.set(mat, []).get(mat)).push(geo); };
+  const add = (geo, mat, x = 0, y = 0, z = 0, ry = 0) => { geo.rotateY(ry); geo.translate(x, y, z); if (geo.index) geo = geo.toNonIndexed(); const c = Math.floor((x + 20) / 45); if (!bag.has(mat)) bag.set(mat, new Map()); const q = bag.get(mat); (q.get(c) || q.set(c, []).get(c)).push(geo); };
   const flat = c => new T.MeshLambertMaterial({color: c});
   const M = {marble: flat('#d9cfc6'), roof: flat('#3a2440'), wood: flat('#8a5a34'), soil: flat('#4b2c1f'), leaf: flat('#4fae35'), leaf2: flat('#7fd04a'), steel: flat('#3f6b64'), iron: flat('#27203a'), white: flat('#efe6da'), red: flat('#d8352f'), tire: flat('#17131f'), car: flat('#2f8fd0'), glass: flat('#93b6dd'), yellow: flat('#ffc928'), orange: flat('#ff8a2a'), side: flat('#7b3a35')};
   const box = (m, w, h, d, x, y, z, ry) => add(new T.BoxGeometry(w, h, d), m, x, y + h / 2, z, ry);
@@ -53,7 +53,7 @@ export function buildWorld(stage, key = 'north') {
   const ball = (m, r, x, y, z) => add(new T.IcosahedronGeometry(r, 1), m, x, y, z);
 
   // sky
-  const sky = new T.Mesh(new T.SphereGeometry(230, 24, 12), new T.MeshBasicMaterial({side: T.BackSide, fog: false, depthWrite: false, map: canvas(16, 512, (g, w, h) => {
+  const solid = [], plats = [], tickers = []; const sky = new T.Mesh(new T.SphereGeometry(230, 24, 12), new T.MeshBasicMaterial({side: T.BackSide, fog: false, depthWrite: false, map: canvas(16, 512, (g, w, h) => {
     const q = g.createLinearGradient(0, 0, 0, h); K.sky.forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, w, h); })}));
   scene.add(sky);
   stage.fog = new T.Fog(K.fog, 34, key === 'center' ? 190 : 150);
@@ -74,8 +74,9 @@ export function buildWorld(stage, key = 'north') {
     g.strokeStyle = '#241a35aa'; g.lineWidth = 2; for (let i = 0; i < 26; i++) { let x = R(w), y = Z(R(6, -5)); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo(x += R(26, -26), y += R(16, -16)); g.stroke(); }
     g.fillStyle = '#3b3249'; g.beginPath(); g.ellipse(X(-4), Z(3.4), 26, 24, 0, 0, 7); g.fill(); g.strokeStyle = '#6b5f7d'; g.lineWidth = 4; g.stroke();
   })}));
-  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; scene.add(ground); if (PARTS[key]) for (const x of [76, 152, 228]) { const g = ground.clone(); g.position.x = x; scene.add(g); }
 
+  const glow = shine ||= canvas(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffff99'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
   // rowhomes
   const kinds = (key === 'south' ? [['#b98a63', '#fff4dc', '#2d6b4f'], ['#a5402f', '#fbe9cf', '#8a2230'], ['#d8b98a', '#fff', '#28407c'], ['#8f4a3a', '#f3e2c0', '#3b2a5a'], ['#c9785a', '#fff6e4', '#1f5d5a']] : [['#a5402f', '#f3e6d2', '#1f5d5a'], ['#8c3230', '#e9d8b8', '#5a1f3c'], ['#3f8a86', '#fff1d6', '#b5342e'], ['#c0683a', '#fff', '#28407c'], ['#93476a', '#ffe2c4', '#2b2350']]).map(k => new T.MeshLambertMaterial({map: house(...k)}));
   const corn = ['#2f6f5e', '#e4d3b0', '#7a2b3c', '#355a94'].map(flat);
@@ -121,7 +122,7 @@ export function buildWorld(stage, key = 'north') {
   for (const x of [22.6, 26.8]) box(M.steel, .5, .9, 60, x, 7.7, -4); box(M.iron, 4.6, .3, 60, 24.7, 8.5, -4); for (let z = -30; z < 24; z += 2.4) { const b = new T.BoxGeometry(.12, 1.1, .12); add(b, M.steel, 22.3, 9.1, z); } box(M.steel, .1, .12, 60, 22.3, 9.6, -4);
   const train = new T.Group(), tm = new T.MeshLambertMaterial({color: '#dfe4ea'}), wm = new T.MeshBasicMaterial({color: '#ffe3a0'}), bm = new T.MeshLambertMaterial({color: '#2b5fc0'});
   for (let i = 0; i < 4; i++) { const a = new T.Mesh(new T.BoxGeometry(3, 2.5, 11.4), tm); a.position.set(24.7, 10.2, i * 12); const b = new T.Mesh(new T.BoxGeometry(3.06, .8, 10.6), wm); b.position.set(24.7, 10.6, i * 12); const c = new T.Mesh(new T.BoxGeometry(3.08, .4, 11.42), bm); c.position.set(24.7, 9.6, i * 12); train.add(a, b, c); }
-  train.position.z = 200; scene.add(train); let tt = 6; extra.tick = dt => { tt -= dt; if (tt < 0) { tt = 34; train.position.z = -150; } if (train.position.z < 190) train.position.z += dt * 30; };
+  train.position.z = 200; scene.add(train); let tt = 6; solid.push([22.4, -7.5, .6], [27, -7.5, .6]); tickers.push(dt => { tt -= dt; if (tt < 0) { tt = 34; train.position.z = -150; } if (train.position.z < 190) train.position.z += dt * 30; });
 
 
   }
@@ -166,15 +167,19 @@ export function buildWorld(stage, key = 'north') {
   }
 
   // street things that block the way: [x, z, radius]
-  const solid = [];
-  const crate = new T.MeshLambertMaterial({map: canvas(128, 128, g => { g.fillStyle = '#d9843f'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#8f4d1c'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120); g.fillStyle = '#2f7a2a'; for (const [a, b, r] of [[44, 54, 16], [84, 54, 16], [64, 42, 19]]) { g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); } g.fillRect(55, 62, 18, 30); })});
-  for (const [x, z, y] of [[-11.6, 1.6, 0], [-10.35, 1.9, 0], [-11, 1.75, 1.1], [6.2, -3.6, 0], [7.4, -3.4, 0], [13.6, 4.6, 0]]) { box(crate, 1.1, 1.1, 1.1, x, y, z, y ? .4 : .08); if (!y) solid.push([x, z, .8]); }
+  
+  const crateMat = new T.MeshLambertMaterial({map: canvas(128, 128, g => { g.fillStyle = '#d9843f'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#8f4d1c'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120); g.fillStyle = '#2f7a2a'; for (const [a, b, r] of [[44, 54, 16], [84, 54, 16], [64, 42, 19]]) { g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); } g.fillRect(55, 62, 18, 30); })});
+  const crateGeo = new T.BoxGeometry(1.1, 1.1, 1.1), group = (x, z) => { const o = new T.Group(); o.position.set(x, 0, z); scene.add(o); return o; };
+  const crate = (x, z, y = 0) => { const o = new T.Mesh(crateGeo, crateMat); o.position.set(x, y + .55, z); o.rotation.y = y ? .1 : 0; scene.add(o); plats.push({x, z, w: 1.15, d: 1.15, h: y + 1.1, y, o, cols: ['#d9843f', '#8f4d1c'], on: true}); };
+  const car = (x, z, col, kind) => { const o = group(x, z), body = flat(col), b = (m, w, h, d, X, Y) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(X, Y + h / 2, 0); o.add(q); }, truck = kind === 'truck', L = truck ? 2 : 1.4; if (truck) { b(body, 4.2, 2.1, 2.1, .7, .55); b(M.red, 1.5, 1.4, 2, -2.1, .5); b(M.glass, .1, .6, 1.7, -2.87, 1.2); b(M.iron, 5.8, .2, 1.8, 0, .4); } else { b(body, 4.4, .75, 1.9, 0, .4); b(M.glass, 2.4, .6, 1.65, -.1, 1.12); b(body, 2.3, .12, 1.6, -.1, 1.7); b(M.yellow, .08, .2, 1.5, 2.2, .7); } const tg = new T.CylinderGeometry(.42, .42, .28, 12).rotateX(Math.PI / 2); for (const a of [-L, L]) for (const c of [-.85, .85]) { const q = new T.Mesh(tg, M.tire); q.position.set(a, .42, c); o.add(q); }
+    const cols = [col, '#93b6dd', '#17131f']; if (truck) plats.push({x: x + .7, z, w: 4.2, d: 2.1, h: 2.65, y: 0, o, cols, on: true}, {x: x - 2.1, z, w: 1.5, d: 2, h: 1.9, y: 0, o, cols, on: true}); else plats.push({x, z, w: 4.4, d: 1.9, h: 1.15, y: 0, o, cols, on: true}, {x: x - .1, z, w: 2.3, d: 1.6, h: 1.82, y: 0, o, cols, on: true}); };
+  for (const [x, z, y] of [[-11.6, 1.6, 0], [-10.4, 1.6, 0], [-11, 1.6, 1.1], [6.2, -3.6, 0], [7.4, -3.6, 0], [13.6, 4.6, 0]]) crate(x, z, y);
   cyl(M.red, .28, .32, .8, 2.6, 0, -6.3); ball(M.red, .3, 2.6, .85, -6.3); cyl(M.yellow, .12, .12, .8, 2.6, .1, -6.3); solid.push([2.6, -6.3, .55]);
-  const cx = -5.2, cz = -4.1; const car = flat({north: '#2f8fd0', west: '#e0902a', south: '#d8413a', center: '#f2c230'}[key]); box(car, 4.4, .75, 1.9, cx, .4, cz); box(M.glass, 2.4, .65, 1.65, cx - .1, 1.12, cz); box(car, 2.3, .1, 1.6, cx - .1, 1.76, cz); for (const a of [-1.4, 1.4]) for (const b of [-.85, .85]) { const w = new T.CylinderGeometry(.42, .42, .28, 12); w.rotateX(Math.PI / 2); add(w, M.tire, cx + a, .42, cz + b); } box(M.yellow, .08, .2, 1.5, cx + 2.2, .7, cz); solid.push([cx - 1.3, cz, 1.15], [cx, cz, 1.15], [cx + 1.3, cz, 1.15]);
-  const glow = shine ||= canvas(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffff99'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+  car(-5.2, -4.1, {north: '#2f8fd0', west: '#e0902a', south: '#d8413a', center: '#f2c230'}[key]);
   for (const x of key === 'center' ? [-19.5, -10.6, 4.6, 17.4] : [-19.5, -8.2, 5.6, 17.4]) { cyl(M.iron, .07, .1, 5.2, x, 0, -6); box(M.iron, .1, .1, 1.1, x, 5.1, -5.5); const s = new T.Sprite(new T.SpriteMaterial({map: glow, color: '#ffc56b', blending: T.AdditiveBlending, depthWrite: false, fog: false})); s.position.set(x, 5, -5); s.scale.setScalar(3.4); scene.add(s); add(new T.PlaneGeometry(.01, .01), M.iron, x, 0, 0); }
+  if (key === 'north') tickers.push(...northMore({add, box, cyl, ball, M, flat, row, tree, canvas, text, brick, win, crate, car, scene, glow, solid}));
   // wires across the block
-  for (const [z, y] of key === 'center' ? [] : [[-6, 6.4], [-6.1, 6.9]]) for (let x = -38; x < 38; x += 2) { const d = u => y - .5 * Math.sin(((u + 38) % 12.6) / 12.6 * Math.PI); const g = new T.BoxGeometry(2.05, .04, .04); g.rotateZ(Math.atan2(d(x + 2) - d(x), 2)); add(g, M.iron, x + 1, (d(x) + d(x + 2)) / 2, z); }
+  for (const [z, y] of key === 'center' ? [] : [[-6, 6.4], [-6.1, 6.9]]) for (let x = -38; x < (PARTS[key] ? 146 : 38); x += 2) { const d = u => y - .5 * Math.sin(((u + 38) % 12.6) / 12.6 * Math.PI); const g = new T.BoxGeometry(2.05, .04, .04); g.rotateZ(Math.atan2(d(x + 2) - d(x), 2)); add(g, M.iron, x + 1, (d(x) + d(x + 2)) / 2, z); }
 
   // skyline with City Hall
   if (key !== 'center') {
@@ -183,8 +188,14 @@ export function buildWorld(stage, key = 'north') {
     for (let x = 0; x < w; x += R(70, 34)) lit(x, h - R(170, 90), R(70, 36), 300, '#6a2f78'); for (let i = 0; i < 16; i++) lit(620 + i * 54, h - R(290, 160), 46, 400, '#54246c');
     for (const [x, t] of [[760, 330], [850, 300], [1180, 380], [1290, 260]]) { lit(x, h - t, 58, t, '#472063'); g.fillStyle = '#472063'; g.beginPath(); g.moveTo(x, h - t); g.lineTo(x + 29, h - t - 62); g.lineTo(x + 58, h - t); g.fill(); }
     const c = 1024; g.fillStyle = '#ffcf9a'; g.fillRect(c - 70, h - 130, 140, 130); g.fillRect(c - 24, h - 290, 48, 180); g.fillRect(c - 16, h - 330, 32, 44); g.beginPath(); g.moveTo(c - 18, h - 328); g.quadraticCurveTo(c, h - 380, c + 18, h - 328); g.fill(); g.fillRect(c - 3, h - 402, 6, 40); g.fillStyle = '#fff8d8'; g.beginPath(); g.arc(c, h - 262, 15, 0, 7); g.fill(); })}));
-  far.position.set(2, 8.6, -120); scene.add(far); if (key === 'west') far.material.color.set('#b9d8ff'); if (key === 'south') far.material.color.set('#ffc4a8'); }
+  far.position.set(2, 8.6, -120); scene.add(far); extra.far = far; if (key === 'west') far.material.color.set('#b9d8ff'); if (key === 'south') far.material.color.set('#ffc4a8'); }
 
-  for (const [m, gs] of bag) { for (const g of gs) g.deleteAttribute('uv1'); const mesh = new T.Mesh(mergeGeometries(gs), m); mesh.matrixAutoUpdate = false; scene.add(mesh); }
-  return {solid, glow, ...extra, key, drop() { stage.remove(scene); scene.traverse(o => { o.geometry?.dispose(); if (o.material && o.material.map !== glow) { o.material.map?.dispose(); o.material.dispose(); } }); }};
+  for (const [m, q] of bag) for (const gs of q.values()) { for (const g of gs) g.deleteAttribute('uv1'); const mesh = new T.Mesh(mergeGeometries(gs), m); mesh.matrixAutoUpdate = false; scene.add(mesh); }
+  // candy walls between the parts of the neighborhood
+  const parts = PARTS[key] || [BLOCK], gates = parts.slice(0, -1).map((p, i) => { const o = new T.Group(), x = (i ? (p.x1 + parts[i + 1].x0) / 2 : 19.6), cs = ['#ff86bd', '#8d4fd0', '#5fd6c8', '#ffd23f'].map(c => new T.MeshLambertMaterial({color: c})); for (let k = 0; k < 17; k++) for (let y = 0; y < 3; y++) { const m = new T.Mesh(new T.BoxGeometry(1.1, .95, 1), cs[(k + y) % 4]); m.position.set((k % 2) * .2, .5 + y * .95, -8.2 + k); m.rotation.set(0, (k * 7 + y) % 3 * .12, (k + y) % 2 * .08); o.add(m); } o.position.x = x; scene.add(o); return {o, x, up: true, h: 1}; });
+  let clock = 0;
+  return {solid, plats, gates, parts, glow, puddles: extra.puddles, trolley: extra.trolley, key,
+    tick(dt, x = 0) { clock += dt; extra.tick?.(dt); for (const f of tickers) f(dt, clock); sky.position.x = x; if (extra.far) extra.far.position.x = 2 + x * .93; for (const g of gates) { g.h += ((g.up ? 1 : 0) - g.h) * Math.min(1, dt * 9); g.o.visible = g.h > .03; g.o.scale.y = Math.max(.01, g.h); } },
+    reset() { for (const p of plats) { p.on = true; p.o.visible = true; } for (const g of gates) g.up = true; },
+    drop() { stage.remove(scene); scene.traverse(o => { o.geometry?.dispose(); if (o.material && o.material.map !== glow) { o.material.map?.dispose(); o.material.dispose(); } }); }};
 }
