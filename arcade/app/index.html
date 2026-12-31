@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Jungle Star Kids: the app</title>
+<title>Jungle Star Kids App</title>
 <meta name="description" content="Put the free Jungle Star Kids games on your home screen. Have fun with the power of fruits and vegetables!">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#24113f">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jungle Star"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Jungle Star Kids"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta property="og:title" content="Jungle Star Kids: free games for your home screen"><meta property="og:description" content="Have fun with the power of fruits and vegetables!"><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/super-snack-attack.jpg"><meta property="og:url" content="https://junglestar.net/app/"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Jungle Star Kids: free games for your home screen"><meta property="og:description" content="Have fun with the power of fruits and vegetables!"><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/super-snack-attack.jpg"><meta property="og:url" content="https://junglestar.net/kids-app/"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Bungee;src:url(../general-broccoli/f/bungee.woff2) format('woff2')}@font-face{font-family:Nunito;src:url(../general-broccoli/f/nunito.woff2) format('woff2');font-weight:600 900}
 :root{color-scheme:dark;--g:#8ee04a;--y:#ffd23f}
@@ -29,7 +29,7 @@ footer{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:cen
 dialog{border:0;border-radius:20px;background:#fff;color:#24113f;padding:22px;max-width:330px;width:calc(100% - 36px);text-align:center}dialog::backdrop{background:#120822d9}dialog input{width:120px;font:900 26px Nunito,sans-serif;text-align:center;padding:9px;border:3px solid #24113f;border-radius:12px;background:#fff;color:#24113f}dialog div{display:flex;gap:10px;justify-content:center;margin-top:16px}dialog button{border:0;border-radius:12px;padding:12px 22px;background:#e4dcf2;color:#24113f}dialog .ok{background:var(--g)}
 @media(min-width:760px) and (max-height:620px){.wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}.two{grid-template-columns:1fr 1fr;margin:0}}
 </style></head><body><main>
-<h1>Jungle Star Kids</h1>
+<h1>Jungle Star Kids App</h1>
 <section id="add" hidden><h2>Put it on your home screen</h2><p id="how"></p><button id="go" hidden>Add the app</button></section>
 <div class="wrap">
 <a class="game" href="../general-broccoli/"><img src="../general-broccoli/super-snack-attack.jpg" alt="Super Snack Attack! The Last Green Shield, starring General Rich Broccoli"><div class="t"><h2>Super Snack Attack!</h2><span>Play</span></div></a>
@@ -53,8 +53,8 @@ let n = 0; $('all').onclick = () => { const a = 6 + Math.random() * 4 | 0, b = 6
 $('no').onclick = () => $('ask').close(); $('yes').onclick = () => { if (+$('a').value === n) { try { localStorage.setItem('jsk-open-all', '1'); } catch { /* private mode */ } draw(); } $('ask').close(); }; $('a').onkeydown = e => { if (e.key === 'Enter') $('yes').click(); };
 if (!inApp) { const share = '<svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M6 8H3v12h14V8h-3M10 14V2M6 5.5L10 2l4 3.5"/></svg>';
   $('add').hidden = false;
-  $('how').innerHTML = ios ? `On iPhone and iPad:<ol><li>Tap Share ${share}</li><li>Tap Add to Home Screen</li><li>Tap Add, then open Jungle Star</li></ol>` : droid ? 'Open your browser menu, then tap Add to Home screen or Install app.' : 'Open <b>junglestar.net/app</b> on a phone or tablet. On a computer, look for the install button in the address bar.'; }
+  $('how').innerHTML = ios ? `On iPhone and iPad:<ol><li>Tap Share ${share}</li><li>Tap Add to Home Screen</li><li>Tap Add, then open Jungle Star Kids</li></ol>` : droid ? 'Open your browser menu, then tap Add to Home screen or Install app.' : 'Open <b>junglestar.net/kids-app</b> on a phone or tablet. On a computer, look for the install button in the address bar.'; }
 let ev; addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (inApp) return; ev = e; $('how').textContent = 'One tap and it opens like an app. It’s free.'; $('go').hidden = false; });
 $('go').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $('go').hidden = true; };
-addEventListener('appinstalled', () => { $('go').hidden = true; $('how').textContent = 'Done! Look for Jungle Star on your home screen.'; });
+addEventListener('appinstalled', () => { $('go').hidden = true; $('how').textContent = 'Done! Look for Jungle Star Kids on your home screen.'; });
 </script></body></html>

@@ -1,7 +1,7 @@
 {
   "id": "/arcade/app/",
   "name": "Jungle Star Kids",
-  "short_name": "Jungle Star",
+  "short_name": "Jungle Star Kids",
   "description": "Have fun with the power of fruits and vegetables! Free games from Jungle Star Kids.",
   "start_url": "/arcade/app/",
   "scope": "/arcade/",
