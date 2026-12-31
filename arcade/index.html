@@ -472,7 +472,7 @@
             }
         }
     </style>
-</head>
+<meta property="og:title" content="Super Snack Attack! — The Last Green Shield | The Great Food Fight Arcade"><meta property="og:image" content="https://junglestar.net/arcade/general-broccoli/super-snack-attack.jpg"></head>
 <body>
     <div class="stars" id="stars"></div>
     <div class="jungle-elements" id="jungle"></div>
@@ -525,8 +525,8 @@
             
             <!-- Featured 3D game -->
             <div class="game-card">
-                <h3 class="game-title">🥦 Super Snackdown: The Last Green Shield 🥦</h3>
-                <a href="general-broccoli/"><img src="general-broccoli/super-snackdown.jpg" alt="Super Snackdown: The Last Green Shield, starring General Rich Broccoli blocking candy with his glowing leaf shield in Philadelphia" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
+                <h3 class="game-title">🥦 Super Snack Attack! — The Last Green Shield 🥦</h3>
+                <a href="general-broccoli/"><img src="general-broccoli/last-green-shield.webp" alt="Super Snack Attack! — The Last Green Shield, starring General Rich Broccoli blocking candy with his glowing leaf shield in Philadelphia" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
                     Have fun with the power of fruits and vegetables! General Rich Broccoli and his green crew are taking Philly back from the junk food. Bounce on gummy bears, set the baby veggies free, and send giant candy monsters packing.
                     Free to play for the whole family!
@@ -1086,8 +1086,8 @@
                     const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
                     c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
                     for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
-                    b.textContent = shut ? '🥦 PLAY SUPER SNACKDOWN 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
-                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Super Snackdown to unlock this game!`; b.before(n); }
+                    b.textContent = shut ? '🥦 PLAY SUPER SNACK ATTACK! 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
+                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Super Snack Attack! to unlock this game!`; b.before(n); }
                 }
                 open.hidden = !locked;
             };
