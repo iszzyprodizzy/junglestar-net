@@ -1,4 +1,4 @@
-// Rise of the Legends, General Rich Broccoli: rules, controls, enemies and waves.
+// Super Snackdown: The Last Green Shield, General Rich Broccoli: rules, controls, enemies and waves.
 import * as T from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {buildWorld} from './world.js';

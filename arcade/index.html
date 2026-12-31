@@ -525,11 +525,11 @@
             
             <!-- Featured 3D game -->
             <div class="game-card">
-                <h3 class="game-title">🥦 Rise of the Legends: General Rich Broccoli 🥦</h3>
-                <a href="general-broccoli/"><img src="general-broccoli/poster.jpg" alt="General Rich Broccoli and the baby broccoli facing the Sugar Mafia in the Broccoli Gardens" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
+                <h3 class="game-title">🥦 Super Snackdown: The Last Green Shield 🥦</h3>
+                <a href="general-broccoli/"><img src="general-broccoli/super-snackdown.jpg" alt="Super Snackdown: The Last Green Shield, starring General Rich Broccoli blocking candy with his glowing leaf shield in Philadelphia" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
-                    The free version of The Great Food Fight! Save all of Philly from Process Chaos, then free the baby broccoli from the Sugar Mafia in the new Broccoli Gardens. Jump, stomp, throw grenades and blast candy monsters back to the carnival.
-                    There are 20 missions, from the block to the top of Cotton Candy Mountain. Each one has four waves, then a giant boss in a wide open field. Earn cash, stack up lives and grenades, and upgrade your gear!
+                    Have fun with the power of fruits and vegetables! General Rich Broccoli and his green crew are taking Philly back from the junk food. Bounce on gummy bears, set the baby veggies free, and send giant candy monsters packing.
+                    Free to play for the whole family!
                 </p>
                 
                 <div class="game-features">
@@ -1086,8 +1086,8 @@
                     const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
                     c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
                     for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
-                    b.textContent = shut ? '🥦 PLAY RISE OF THE LEGENDS 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
-                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Rise of the Legends to unlock this game!`; b.before(n); }
+                    b.textContent = shut ? '🥦 PLAY SUPER SNACKDOWN 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
+                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Super Snackdown to unlock this game!`; b.before(n); }
                 }
                 open.hidden = !locked;
             };
