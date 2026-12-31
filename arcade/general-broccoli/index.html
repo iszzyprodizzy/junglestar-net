@@ -50,7 +50,7 @@ h1{margin:0;font-size:clamp(30px,6.2vmin + 1vw,66px);line-height:.98;max-width:1
 @media(max-height:480px),(max-width:620px){#bf{width:98px;height:98px;right:18px;bottom:18px}#bg{width:70px;height:70px;right:126px;bottom:14px}#bb{width:78px;height:78px;right:108px;bottom:96px}#bj{width:78px;height:78px;right:16px;bottom:128px}#bb span{width:62px;height:62px}#map button{padding:5px 10px}h1{font-size:clamp(26px,8.5vmin,44px)}#title p{margin:8px 0 12px}#st{width:104px;height:104px;left:20px;bottom:20px}}
 @media(max-width:620px){#title{background:linear-gradient(#24113fee 38%,#24113f22 62%)}#wv{top:74px}#boss{top:122px}}
 @media(prefers-reduced-motion:reduce){#bb.on{animation:none}}
-</style></head><body>
+#new{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 16px;padding:12px 22px 16px;border-radius:18px;background:#0b2a10e6;border:4px solid var(--y);font-family:Bungee,Impact,sans-serif}#new span{font-size:26px;color:var(--y)}</style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="hud" hidden>
 <div id="hurt"></div>
@@ -71,7 +71,7 @@ h1{margin:0;font-size:clamp(30px,6.2vmin + 1vw,66px);line-height:.98;max-width:1
 <div class="row"><button class="b g" id="p1">Little kid<small>He shoots by himself</small></button><button class="b" id="p2">Big kid<small>You hold the blaster</small></button></div></div>
 <div id="map"></div>
 </section>
-<section id="end" class="scr mid" hidden><h2></h2><p></p><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Pick a neighborhood</button><button class="b k" id="gu">For grown-ups</button></div></section>
+<section id="end" class="scr mid" hidden><h2></h2><p></p><div id="new" hidden><b>New arcade game unlocked</b><span id="nt"></span><a id="nl" class="b g">Play it now</a></div><div class="row"><button class="b g" id="again">Play again</button><button class="b" id="home">Pick a neighborhood</button><button class="b k" id="gu">For grown-ups</button></div></section>
 <section id="paus" class="scr mid" hidden><h2>Paused</h2><p>Drag your left thumb to run. Hold the big green button to shoot. Tap the blue button or double tap the street to jump, and tap again in the air for a double jump. Land on a monster to stomp it. Keyboard: arrows to run, Space to shoot, Shift to jump, G for a grenade, F for the Sun Blast.</p><p>Playing: <span id="now"></span></p><div class="row"><button class="b g" id="res">Keep playing</button><button class="b" id="skip">Next song</button><button class="b k" id="quit">Main menu</button></div></section>
 <section id="gate" class="scr mid" hidden><h2>Grown-ups only</h2><div id="g1"><p>What is <span id="gq"></span>?</p><div class="row"><input id="ga" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="b g" id="gk">Go</button><button class="b k" id="gb">Back</button></div></div>
 <div id="g2" hidden><p>This game is free. The full game, The Great Food Fight: Rise of the Legends, is still being built, and pre-orders help us finish it.</p><div class="row"><a class="b" href="https://junglestar.net/kids/great-food-fight/" target="_blank" rel="noopener">See the full game<small>junglestar.net</small></a><button class="b k" id="gc">Back</button></div></div></section>

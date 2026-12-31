@@ -274,12 +274,14 @@ function flow(dt) {
   if (S.spawn <= 0 && foes.length < w.max) { if (S.left.length) { spawn(S.left.pop()); S.spawn = w.every / L.slow; hud(); } else if (w.boss && S.boss?.hp > 0) { spawn(pick(PLACES[S.place].help)); S.spawn = w.every; } }
   if (!w.boss && !S.left.length && !foes.length) { S.state = 'shop'; say('Block is clear!', 'Run to the store and grab your greens'); sfx.get(); drop(V(STORE.x, 0, STORE.z), 'store', true); hud(); }
 }
-function won() { S.state = 'won'; S.t = 3.4; for (const f of foes) if (!f.dead) { burst(f.p.clone().setY(1), f.K.col, 18); f.dead = true; } for (const b of bad) { b.t = 0; b.m.visible = b.sh.visible = false; } shake = 1.2; sfx.boom(); setTimeout(sfx.win, 500); G.busy = 0; G.y = G.air = G.spin = 0; play('win'); G.busy = 3; show('boss', false); say(`${PLACES[S.place].name} is saved!`); if (S.place < 3 && open() <= S.place) store.set('grb-open', S.place + 1); }
+let fresh = 0; // which arcade game this win just opened
+function won() { S.state = 'won'; S.t = 3.4; for (const f of foes) if (!f.dead) { burst(f.p.clone().setY(1), f.K.col, 18); f.dead = true; } for (const b of bad) { b.t = 0; b.m.visible = b.sh.visible = false; } shake = 1.2; sfx.boom(); setTimeout(sfx.win, 500); G.busy = 0; G.y = G.air = G.spin = 0; play('win'); G.busy = 3; show('boss', false); say(`${PLACES[S.place].name} is saved!`); if (S.place < 3 && open() <= S.place) { store.set('grb-open', S.place + 1); fresh = S.place + 1; } else fresh = 0; }
 function lost() { S.state = 'lost'; sfx.lose(); finish(false); }
 function finish(w) {
   mode = 'over'; if (!w) music.pause(); const best = Math.max(S.score, +store.get('grb-best') || 0), p = PLACES[S.place], nx = PLACES[(S.place + 1) % 4]; store.set('grb-best', best); S.won = w;
   $('end').querySelector('h2').textContent = w ? (S.place === 3 ? 'You saved Philadelphia!' : `${p.name} is saved!`) : 'The General needs a rest';
   $('end').querySelector('p').textContent = `Score ${S.score.toLocaleString()}. Best ${best.toLocaleString()}. ` + (w ? (S.place === 3 ? `But Process Chaos is coming back. Can you hold round ${S.round + 2}?` : `Next stop, ${nx.name}!`) : `Eat your vegetables and get back to ${S.wave > 2 ? 'the boss' : waveName(S.wave)}.`);
+  const nw = w && S.place < 2 && fresh === S.place + 1; show('new', nw); if (nw) { $('nt').textContent = ['Ginger and Garlic', 'Fruit Kabob Stacker'][S.place]; $('nl').href = ['../ginger-garlic/', '../fruit-kabob/'][S.place]; $('nl').hidden = !/junglestar\.net$|^localhost$/.test(location.hostname); }
   $('again').textContent = w ? `Go to ${nx.name}` : 'Try again'; show('end', true); show('hud', false); if (!w) play('idle');
 }
 

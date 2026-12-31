@@ -560,7 +560,7 @@
             </div>
 
             <!-- Ginger and Garlic 3D game -->
-            <div class="game-card">
+            <div class="game-card" data-unlock="1" data-place="North Philly">
                 <h3 class="game-title">🥷 Ginger and Garlic: Germ Slayers 🥷</h3>
                 <a href="ginger-garlic/"><img src="ginger-garlic/poster.jpg" alt="Ginger with a flaming sword and Garlic with glowing ice daggers inside the Mutant Fruit Lab" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
@@ -594,41 +594,42 @@
                 <a href="ginger-garlic/" class="play-button">🎮 PLAY NOW! 🎮</a>
             </div>
 
-            <!-- Original Games -->
-            <div class="game-card">
-                <h3 class="game-title">🍓 Fruit Kabob Slider 🍓</h3>
+            <!-- Fruit Kabob 3D game -->
+            <div class="game-card" data-unlock="2" data-place="West Philly">
+                <h3 class="game-title">🍓 Fruit Kabob Stacker 🍓</h3>
+                <a href="fruit-kabob/"><img src="fruit-kabob/poster.jpg" alt="The General, Ginger, Garlic, a baby potato and a corn soldier at the Jungle Star Fruit Stand" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
-                    From "The Melodies of a Farmer" Series - Experience the thrill of catching falling fruits 
-                    with your moving kabob! Use arrow keys to navigate and build the most delicious fruit kabob 
-                    while testing your reflexes and timing.
+                    Everybody is hungry! Slide your cup, stick or plate, catch the falling fruit and stack it high.
+                    Match the order card or make anything you want. Watch out for the rotten stuff!
                 </p>
-                
+
                 <div class="game-features">
                     <div class="feature">
-                        <div class="feature-icon">🍎</div>
-                        <strong>Fruit Dropping Action</strong><br>
-                        Catch colorful fruits falling from above!
+                        <div class="feature-icon">🥤</div>
+                        <strong>Cup, Stick or Plate</strong><br>
+                        Make smoothies, kabobs and fruit plates!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">⬅️➡️</div>
-                        <strong>Arrow Key Controls</strong><br>
-                        Smooth kabob movement with responsive controls!
+                        <div class="feature-icon">📋</div>
+                        <strong>Perfect Recipe</strong><br>
+                        Match the card to make your customer happy!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">🎯</div>
-                        <strong>Dynamic Gameplay</strong><br>
-                        Increasing speed and challenging mechanics!
+                        <div class="feature-icon">🌈</div>
+                        <strong>Make Anything</strong><br>
+                        No rules. Mix it your way!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">🏆</div>
-                        <strong>Score System</strong><br>
-                        Build high scores and unlock achievements!
+                        <div class="feature-icon">🤢</div>
+                        <strong>Dodge the Rotten Food</strong><br>
+                        One yucky catch knocks your fruit off!
                     </div>
                 </div>
-                
-                <a href="fruit_kabob_game.html" class="play-button">🎮 PLAY NOW! 🎮</a>
+
+                <a href="fruit-kabob/" class="play-button">🎮 PLAY NOW! 🎮</a>
             </div>
-            
+
+            <!-- Original Games -->
             <div class="game-card">
                 <h3 class="game-title">🍭 Sugar Monster Defense 🍭</h3>
                 <p class="game-description">
@@ -1069,6 +1070,32 @@
                 merchGrid.appendChild(merchElement);
             });
         }
+    </script>
+    <style>
+        .game-card.locked img{filter:grayscale(.85) brightness(.6)}
+        .lock-note{background:#143c1e;color:#fff;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-weight:700;text-align:center;font-size:1.1em}
+        .open-all{display:block;margin:0 auto 26px;background:none;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+    </style>
+    <script>
+        // General Broccoli opens the other 3D games: beat North Philly, then West Philly.
+        (() => {
+            const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+            const cards = [...document.querySelectorAll('[data-unlock]')];
+            const draw = () => {
+                const done = get('jsk-open-all') === '1' ? 99 : +(get('grb-open') || 0); let locked = 0;
+                for (const c of cards) {
+                    const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
+                    c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
+                    for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
+                    b.textContent = shut ? '🥦 PLAY GENERAL BROCCOLI 🥦' : '🎮 PLAY NOW! 🎮';
+                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in General Broccoli to unlock this game!`; b.before(n); }
+                }
+                open.hidden = !locked;
+            };
+            const open = document.createElement('button'); open.type = 'button'; open.className = 'open-all'; open.textContent = 'Grown-ups: open every game';
+            open.onclick = () => { const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); if (+prompt(`Grown-ups only. What is ${a} times ${b}?`) === a * b) { try { localStorage.setItem('jsk-open-all', '1'); } catch { /* private mode */ } draw(); } };
+            cards[0].before(open); draw(); addEventListener('pageshow', draw);
+        })();
     </script>
 </body>
 </html>
