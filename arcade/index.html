@@ -558,74 +558,39 @@
                 <a href="general-broccoli/" class="play-button">🎮 PLAY NOW! 🎮</a>
             </div>
 
-            <!-- Ginger and Garlic 3D game -->
-            <div class="game-card" data-unlock="3" data-place="South Philly" data-play="🥷 PLAY AS GINGER AND GARLIC 🥷">
-                <h3 class="game-title">🥷 Ginger and Garlic: Germ Slayers 🥷</h3>
-                <a href="ginger-garlic/"><img src="ginger-garlic/poster.jpg" alt="Ginger with a flaming sword and Garlic with glowing ice daggers inside the Mutant Fruit Lab" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
+            <!-- Food Fight Arcade -->
+            <div class="game-card">
+                <h3 class="game-title">🥊 Ginger and Garlic: Food Fight Arcade 🥊</h3>
+                <a href="food-fight/"><img src="food-fight/poster.jpg" alt="Ginger, Garlic, General Broccoli, the Guardian Angel and Colonel Corn face off against Corny and the food villains" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
                 <p class="game-description">
-                    Two ninjas, one mission! Slice up close with Ginger or throw ice daggers with Garlic.
-                    Swap any time, and the other ninja fights beside you. Break the cages and set the baby snacks free!
+                    Pick your fighter and step into the ring! Chain punches and kicks, launch villains into the air, and slam them back down.
+                    Every wave gets tougher. How far can you go?
                 </p>
 
                 <div class="game-features">
                     <div class="feature">
-                        <div class="feature-icon">🔥</div>
-                        <strong>Two Ninjas to Play</strong><br>
-                        Tap one button to swap between fire and ice!
+                        <div class="feature-icon">🥷</div>
+                        <strong>11 Fighters</strong><br>
+                        Five heroes and six villains, and you can play as all of them!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">🧪</div>
-                        <strong>Two Wild Places</strong><br>
-                        Sneak into the Mutant Fruit Lab and the Mystery Meat Factory!
+                        <div class="feature-icon">💥</div>
+                        <strong>Big Combos</strong><br>
+                        Launchers, air combos, dodges and super moves!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">🥔</div>
-                        <strong>Rescue the Snacks</strong><br>
-                        Baby nachos, baby chips, baby potatoes and corn soldiers need you!
+                        <div class="feature-icon">🌊</div>
+                        <strong>Endless Waves</strong><br>
+                        They get stronger all the way to wave 12, then it stays wild!
                     </div>
                     <div class="feature">
-                        <div class="feature-icon">👹</div>
-                        <strong>Two Giant Bosses</strong><br>
-                        Beat Fruit Gone Wrong and the Mystery Meat Machine!
+                        <div class="feature-icon">👍</div>
+                        <strong>Easy, Medium or Hard</strong><br>
+                        Little kids and big kids can both play. Works on phones, tablets and keyboards!
                     </div>
                 </div>
 
-                <a href="ginger-garlic/" class="play-button">🎮 PLAY NOW! 🎮</a>
-            </div>
-
-            <!-- Fruit Kabob 3D game -->
-            <div class="game-card" data-unlock="2" data-place="West Philly">
-                <h3 class="game-title">🍓 Fruit Kabob Stacker 🍓</h3>
-                <a href="fruit-kabob/"><img src="fruit-kabob/poster.jpg" alt="The General, Ginger, Garlic, a baby potato and a corn soldier at the Jungle Star Fruit Stand" style="width:100%;border-radius:12px;display:block;margin-bottom:18px"></a>
-                <p class="game-description">
-                    Everybody is hungry! Slide your cup, stick or plate, catch the falling fruit and stack it high.
-                    Match the order card or make anything you want. Beat four waves and throw a party for the whole block!
-                </p>
-
-                <div class="game-features">
-                    <div class="feature">
-                        <div class="feature-icon">🥤</div>
-                        <strong>Cup, Stick or Plate</strong><br>
-                        Make smoothies, kabobs and fruit plates!
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">📋</div>
-                        <strong>Perfect Recipe</strong><br>
-                        Match the card to make your customer happy!
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🌈</div>
-                        <strong>Make Anything</strong><br>
-                        No rules. Mix it your way!
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🤢</div>
-                        <strong>Dodge the Rotten Food</strong><br>
-                        One yucky catch knocks your fruit off!
-                    </div>
-                </div>
-
-                <a href="fruit-kabob/" class="play-button">🎮 PLAY NOW! 🎮</a>
+                <a href="food-fight/" class="play-button">🎮 PLAY NOW! 🎮</a>
             </div>
 
             <!-- Original Games -->
@@ -1069,32 +1034,6 @@
                 merchGrid.appendChild(merchElement);
             });
         }
-    </script>
-    <style>
-        .game-card.locked img{filter:grayscale(.85) brightness(.6)}
-        .lock-note{background:#143c1e;color:#fff;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-weight:700;text-align:center;font-size:1.1em}
-        .open-all{display:block;margin:0 auto 26px;background:none;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
-    </style>
-    <script>
-        // General Broccoli opens the other 3D games: West Philly opens Fruit Kabob, South Philly opens the ninjas.
-        (() => {
-            const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
-            const cards = [...document.querySelectorAll('[data-unlock]')];
-            const draw = () => {
-                const done = get('jsk-open-all') === '1' ? 99 : +(get('grb-open') || 0); let locked = 0;
-                for (const c of cards) {
-                    const shut = done < +c.dataset.unlock, b = c.querySelector('.play-button'); locked += shut;
-                    c.classList.toggle('locked', shut); c.querySelector('.lock-note')?.remove();
-                    for (const a of c.querySelectorAll('a')) { a.dataset.to ||= a.getAttribute('href'); a.href = shut ? 'general-broccoli/' : a.dataset.to; }
-                    b.textContent = shut ? '🥦 PLAY SUPER SNACK ATTACK! 🥦' : c.dataset.play || '🎮 PLAY NOW! 🎮';
-                    if (shut) { const n = document.createElement('p'); n.className = 'lock-note'; n.textContent = `🔒 Save ${c.dataset.place} in Super Snack Attack! to unlock this game!`; b.before(n); }
-                }
-                open.hidden = !locked;
-            };
-            const open = document.createElement('button'); open.type = 'button'; open.className = 'open-all'; open.textContent = 'Grown-ups: open every game';
-            open.onclick = () => { const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); if (+prompt(`Grown-ups only. What is ${a} times ${b}?`) === a * b) { try { localStorage.setItem('jsk-open-all', '1'); } catch { /* private mode */ } draw(); } };
-            cards[0].before(open); draw(); addEventListener('pageshow', draw);
-        })();
     </script>
 </body>
 </html>

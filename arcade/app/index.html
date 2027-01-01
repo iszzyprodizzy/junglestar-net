@@ -20,24 +20,21 @@ h2{margin:0;font:400 clamp(17px,4.6vw,23px)/1.1 Bungee,Impact,sans-serif}
 .game img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .t{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}
 .t span{flex:none;background:var(--g);color:#0c2408;border-radius:12px;padding:9px 18px;font:400 18px Bungee,Impact,sans-serif}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.two .t{display:block}.two .t span{display:inline-block;margin-top:9px;font-size:15px}
+.more{margin-top:14px}
 .shut{border-color:#5b4a7c}.shut img{filter:grayscale(.85) brightness(.55)}.shut .t span{background:#3c2a60;color:#e6dcf5;font:800 14px/1.25 Nunito,sans-serif;padding:8px 12px}
 #add{background:var(--y);color:#2a1400;border-radius:20px;padding:16px 18px;margin:0 0 16px}#add p{margin:6px 0 0}#add ol{margin:6px 0 0;padding-left:22px}#add li{margin:3px 0}
 button{font:inherit;cursor:pointer}#go{margin-top:12px;border:0;border-radius:14px;background:#24113f;color:#fff;padding:13px 22px;font:400 18px Bungee,Impact,sans-serif}
 svg{vertical-align:-4px}
 footer{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;color:#cbbfe2;font-size:15px}footer button{background:none;border:2px solid #6d5a92;color:#e6dcf5;border-radius:12px;padding:10px 16px;min-height:44px}
 dialog{border:0;border-radius:20px;background:#fff;color:#24113f;padding:22px;max-width:330px;width:calc(100% - 36px);text-align:center}dialog::backdrop{background:#120822d9}dialog input{width:120px;font:900 26px Nunito,sans-serif;text-align:center;padding:9px;border:3px solid #24113f;border-radius:12px;background:#fff;color:#24113f}dialog div{display:flex;gap:10px;justify-content:center;margin-top:16px}dialog button{border:0;border-radius:12px;padding:12px 22px;background:#e4dcf2;color:#24113f}dialog .ok{background:var(--g)}
-@media(min-width:760px) and (max-height:620px){.wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}.two{grid-template-columns:1fr 1fr;margin:0}}
+@media(min-width:760px) and (max-height:620px){.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.more{margin:0}}
 </style><script defer src="/js-counts.js"></script>
 </head><body><main>
 <h1>Jungle Star Kids App</h1>
 <section id="add" hidden><h2>Put it on your home screen</h2><p id="how"></p><button id="go" hidden>Add the app</button></section>
 <div class="wrap">
 <a class="game" href="../general-broccoli/"><img src="../general-broccoli/super-snack-attack.jpg" alt="Super Snack Attack! The Last Green Shield, starring General Rich Broccoli"><div class="t"><h2>Super Snack Attack!</h2><span>Play</span></div></a>
-<div class="two">
-<a class="game" href="../fruit-kabob/" data-need="2" data-place="West Philly"><img src="../fruit-kabob/poster.jpg" alt=""><div class="t"><h2>Fruit Kabob Stacker</h2><span>Play</span></div></a>
-<a class="game" href="../ginger-garlic/" data-need="3" data-place="South Philly"><img src="../ginger-garlic/poster.jpg" alt=""><div class="t"><h2>Ginger and Garlic</h2><span>Play</span></div></a>
-</div></div>
+<a class="game more" href="../food-fight/"><img src="../food-fight/poster.jpg" alt="Ginger and Garlic: Food Fight Arcade, with five heroes facing six food villains"><div class="t"><h2>Food Fight Arcade</h2><span>Play</span></div></a></div>
 <footer><button id="all">Grown-ups: open every game</button><span id="off"></span></footer>
 </main>
 <dialog id="ask"><h2>Grown-ups only</h2><p id="q"></p><input id="a" inputmode="numeric" autocomplete="off" aria-label="Answer"><div><button id="no">Back</button><button class="ok" id="yes">Go</button></div></dialog>
